@@ -65,20 +65,21 @@ describe('extension manifest contract', () => {
         expect(readFileSync(entry, 'utf8')).toContain('admin.servers');
     });
 
-    test('ships every font file the built stylesheet references under dist/files', () => {
-        // Tailwind inlines @fontsource CSS without rebasing its relative urls; the build must copy
-        // the emitted fonts to `dist/files/<name>` (the vite config `plasma-font-files` plugin).
+    test('ships every font file the built stylesheet references', () => {
+        // Vite rebases the @fontsource URLs from the inlined CSS to content-hashed files next to
+        // theme.css. Every relative font URL must have its emitted file in dist.
         const css = read('dist/theme.css');
         const referenced = [
-            ...new Set([...css.matchAll(/url\(\s*['"]?\.\/files\/([^'")]+)['"]?\s*\)/g)].map((match) => match[1])),
+            ...new Set(
+                [...css.matchAll(/url\(\s*['"]?\.\/([^'")]+\.(?:woff2?|ttf|otf))['"]?\s*\)/g)].map((match) => match[1])
+            ),
         ];
         expect(referenced.length).toBeGreaterThan(50);
-        const missing = referenced.filter((name) => !existsSync(resolve(root, 'dist/files', name)));
-        expect(missing, 'fonts referenced by theme.css but missing from dist/files').toEqual([]);
+        const missing = referenced.filter((name) => !existsSync(resolve(root, 'dist', name)));
+        expect(missing, 'fonts referenced by theme.css but missing from dist').toEqual([]);
 
         const cssFonts = readFileSync(resolve(root, 'dist/theme.css'), 'utf8');
         expect(cssFonts).toContain('@font-face');
-        expect(statSync(resolve(root, 'dist/files')).isDirectory()).toBe(true);
     });
 
     test('ships the licence of the theme and of everything bundled with it, and no artwork', () => {

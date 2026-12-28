@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { mergeConfig } from 'vite';
 import { defineThemeConfig } from '@pterodactyl/sdk/vite';
@@ -22,35 +22,6 @@ const monacoCssImports = {
 // (run by p:extension:dev --watch) polls when PLASMA_WATCH_POLL=1. Only in watch mode:
 // a build.watch entry would turn a plain build into a watch.
 const pollsForChanges = process.env.PLASMA_WATCH_POLL === '1' && process.argv.includes('--watch');
-
-// Tailwind inlines the @fontsource CSS without rebasing its relative urls, so dist/theme.css asks
-// for `./files/<font>.woff2` while Vite emits `<font>.<hash>.woff2`. Copy the emitted fonts to the
-// path the stylesheet names; the integration contract test asserts every reference exists.
-const fontFiles = {
-    name: 'plasma-font-files',
-    writeBundle(options) {
-        const outDir = options.dir ?? 'dist';
-        const css = readFileSync(resolve(outDir, 'theme.css'), 'utf8');
-        const referenced = new Set(
-            [...css.matchAll(/url\(\s*['"]?\.\/files\/([^'")]+)['"]?\s*\)/g)].map((match) => match[1])
-        );
-        if (referenced.size === 0) return;
-        const emitted = new Map();
-        for (const file of readdirSync(outDir)) {
-            const match = /^(.+)\.([A-Za-z0-9_-]{8})\.(woff2?|ttf|otf|eot)$/.exec(file);
-            if (match !== null) emitted.set(`${match[1]}.${match[3]}`, file);
-        }
-        mkdirSync(resolve(outDir, 'files'), { recursive: true });
-        for (const name of referenced) {
-            const source = emitted.get(name);
-            if (source === undefined) {
-                this.warn(`theme.css references files/${name} but the build emitted no such font`);
-                continue;
-            }
-            copyFileSync(resolve(outDir, source), resolve(outDir, 'files', name));
-        }
-    },
-};
 
 // The default favicon: PHP links it by name (app/Theme/FaviconHeadTags.php), so it keeps its name
 // instead of the content hash an imported asset gets.
@@ -84,7 +55,7 @@ const licenses = {
 };
 
 const config = mergeConfig(theme, {
-    plugins: [monacoCssImports, fontFiles, defaultFavicon, licenses],
+    plugins: [monacoCssImports, defaultFavicon, licenses],
     build: { license: { fileName: 'licenses/javascript.txt' } },
 });
 
