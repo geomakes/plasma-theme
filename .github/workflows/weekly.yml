@@ -29,7 +29,7 @@ jobs:
         timeout-minutes: 180
         steps:
             - uses: actions/checkout@v7
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: ${{ env.NODE_VERSION }}
                   cache: npm
@@ -40,7 +40,7 @@ jobs:
               run: npm run test:mutation
             - name: Upload the mutation report
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v7
               with:
                   name: mutation-report
                   path: reports/mutation/
@@ -53,7 +53,7 @@ jobs:
         timeout-minutes: 45
         steps:
             - uses: actions/checkout@v7
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: ${{ env.NODE_VERSION }}
             - name: Start the Docker stack (MariaDB + Panel + nginx, http://127.0.0.1:8088)
@@ -79,7 +79,7 @@ jobs:
               continue-on-error: true
             - name: Upload weekly security reports
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v7
               with:
                   name: weekly-security-reports
                   path: |
