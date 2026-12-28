@@ -255,7 +255,7 @@ describe('account.twoFactor', () => {
         expect(openDialog).toHaveBeenCalledWith('disable');
     });
 
-    test('enables two-step with the QR code, secret, code and password', () => {
+    test('enables two-step with the QR code, secret, code and password', async () => {
         const base = twoFactorModel({ dialog: 'enable' });
         const submit = vi.fn();
         rendered = renderView('account.twoFactor', {
@@ -263,8 +263,10 @@ describe('account.twoFactor', () => {
             model: { ...base, setup: { ...base.setup, canSubmit: true, submit } },
         });
 
-        const dialog = screen.getByRole('dialog', { name: 'Enable two-step verification' });
-        expect(within(dialog).getByRole('img', { name: 'QR code to scan with your authenticator app' })).not.toBeNull();
+        const dialog = await screen.findByRole('dialog', { name: 'Enable two-step verification' });
+        expect(
+            await within(dialog).findByRole('img', { name: 'QR code to scan with your authenticator app' })
+        ).not.toBeNull();
         expect(within(dialog).getByText('JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP')).not.toBeNull();
         expect(within(dialog).getByLabelText('Verification code')).toHaveProperty('placeholder', '000000');
         expect(within(dialog).getByLabelText('Account password')).not.toBeNull();
