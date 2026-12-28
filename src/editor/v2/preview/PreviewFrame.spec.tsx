@@ -10,7 +10,12 @@ import { PreviewFrame } from './PreviewFrame';
 
 beforeAll(() => {
     // jsdom loads an empty document by itself; it does not implement srcdoc.
-    Object.defineProperty(window.HTMLIFrameElement.prototype, 'srcdoc', { configurable: true, set: () => undefined });
+    Object.defineProperty(window.HTMLIFrameElement.prototype, 'srcdoc', {
+        configurable: true,
+        set: () => {
+            // jsdom does not implement srcdoc; the component drives the frame document itself.
+        },
+    });
 });
 
 const added: Element[] = [];

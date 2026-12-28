@@ -116,7 +116,12 @@ function otherValues(key: string, current: unknown): readonly unknown[] {
 
 beforeAll(() => {
     registerPlasmaServerChrome();
-    Object.defineProperty(window.HTMLIFrameElement.prototype, 'srcdoc', { configurable: true, set: () => undefined });
+    Object.defineProperty(window.HTMLIFrameElement.prototype, 'srcdoc', {
+        configurable: true,
+        set: () => {
+            // jsdom does not implement srcdoc; the component drives the frame document itself.
+        },
+    });
 });
 
 beforeEach(() => {
