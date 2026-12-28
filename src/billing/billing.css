@@ -1,0 +1,211 @@
+/*
+ * Billing card in the server sidebar: plan, status, renewal progress and the details dialog.
+ * The card is a quiet surface inside the navigation; no gradients, status shown as a word + dot.
+ */
+
+.plasma-billing {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-inline-size: 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+}
+
+.plasma-billing-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-inline-size: 0;
+}
+
+.plasma-billing-eyebrow {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.plasma-billing-plan-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-inline-size: 0;
+}
+
+.plasma-billing-plan {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-inline-size: 0;
+    color: var(--foreground);
+    font-size: var(--text-label-lg);
+    line-height: var(--text-label-lg--line-height);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+a.plasma-billing-plan:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.plasma-billing-plan svg {
+    flex: none;
+    color: var(--muted-foreground);
+}
+
+.plasma-billing-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-block-start: 2px;
+}
+
+.plasma-billing-track {
+    overflow: hidden;
+    inline-size: 100%;
+    block-size: 4px;
+    border-radius: var(--plasma-radius-pill);
+    background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.plasma-billing-fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+}
+
+.plasma-billing-progress[data-plasma-overdue='true'] .plasma-billing-fill {
+    background: var(--destructive);
+}
+
+.plasma-billing-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 8px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.plasma-billing-unavailable {
+    margin: 0;
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+}
+
+.plasma-billing-error {
+    margin: 0 0 4px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+/* ---- Details dialog ---------------------------------------------------------------------------- */
+.plasma-billing-dialog-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-block-end: 14px;
+    min-inline-size: 0;
+}
+
+.plasma-billing-dialog-plan {
+    margin: 0;
+    color: var(--foreground);
+    font-size: var(--text-title-md);
+    line-height: var(--text-title-md--line-height);
+    font-weight: 600;
+    letter-spacing: var(--text-title-md--letter-spacing);
+    overflow-wrap: anywhere;
+}
+
+.plasma-billing-dialog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.plasma-billing-rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+.plasma-billing-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-inline-size: 0;
+    padding-block: 9px;
+    border-block-start: 1px solid var(--border);
+}
+
+.plasma-billing-row:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+}
+
+.plasma-billing-row dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.plasma-billing-row dd {
+    margin: 0;
+    min-inline-size: 0;
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+.plasma-billing-service {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-inline-end: auto;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.plasma-billing-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.plasma-billing-view:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

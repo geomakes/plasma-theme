@@ -1,0 +1,24 @@
+meta {
+  name: announcement delete
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/api/admin/extensions/plasma-theme/announcements/{{announcementId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-CSRF-TOKEN: {{csrfToken}}
+  Origin: {{baseUrl}}
+}
+
+tests {
+  test("announcement is deleted", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().ok).to.equal(true);
+  });
+}

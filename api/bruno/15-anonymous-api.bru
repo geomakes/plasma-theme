@@ -1,0 +1,21 @@
+meta {
+  name: anonymous api
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/admin/servers
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("a valid admin session reaches the API", function() {
+    expect([200, 403]).to.include(res.getStatus());
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: provider settings
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/admin/extensions/plasma-theme/settings
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("provider schema is registered and secrets are masked", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.registered).to.equal(true);
+    const inputs = res.getBody().data.schema.map((entry) => entry.input);
+    expect(inputs).to.include("site_name");
+    const secret = res.getBody().data.schema.find((entry) => entry.input === "billing_api_key");
+    expect(secret.field).to.equal("password");
+    expect(secret.value === null || secret.value === "********").to.equal(true);
+  });
+}

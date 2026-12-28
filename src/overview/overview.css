@@ -1,0 +1,20 @@
+/*
+ * Overview area: the Stitch dashboard and its stat/chart views style themselves with the Stitch
+ * Tailwind utilities in ServerOverview.tsx, ServerStats.tsx and ServerCharts.tsx. The server-wide
+ * announcement cards/strip and RAM alert are the same. Only the frame wrapper's shrink guard
+ * remains here.
+ */
+
+.plasma-page-frame {
+    min-inline-size: 0;
+}
+
+/*
+ * The console and the dashboard open with the full-bleed `ServerPageHeader`, which has to touch the
+ * top edge like the Stitch header: <main> gives up its block-start padding while one is on screen.
+ * The Panel keeps the console mounted in a `.hidden` wrapper behind the other server pages.
+ */
+main:has(> [data-plasma-server] > div:not(.hidden) > [data-plasma-console-page]),
+main:has(> [data-plasma-server] > [data-plasma-dashboard]) {
+    padding-block-start: 0;
+}

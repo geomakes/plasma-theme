@@ -1,0 +1,39 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds the package and publishes it as a GitHub release.
+
+on:
+    push:
+        tags: ['v*.*.*']
+
+permissions:
+    contents: write
+
+jobs:
+    package:
+        runs-on: ubuntu-latest
+        timeout-minutes: 40
+        steps:
+            - uses: actions/checkout@v7
+            - name: The tag, extension.json and package.json carry the same version
+              run: |
+                  for file in extension.json package.json; do
+                      test "v$(jq -r .version "$file")" = "$GITHUB_REF_NAME" || { echo "::error::$file does not match $GITHUB_REF_NAME"; exit 1; }
+                  done
+            - name: Build the package with the Panel's own packer
+              run: |
+                  docker compose -f infra/docker/compose.yaml build php
+                  package="plasma-theme-${GITHUB_REF_NAME#v}.pteroext"
+                  docker run --rm --entrypoint cat plasma-panel:qa /opt/plasma-theme.pteroext > "$package"
+                  sha256sum "$package" > "$package.sha256"
+            - name: Source archive
+              run: |
+                  archive="plasma-theme-${GITHUB_REF_NAME#v}-source.zip"
+                  git archive --format=zip --prefix=plasma-theme/ -o "$archive" HEAD
+                  sha256sum "$archive" > "$archive.sha256"
+            - name: Publish
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: >-
+                  gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+                  plasma-theme-*.pteroext* plasma-theme-*-source.zip*

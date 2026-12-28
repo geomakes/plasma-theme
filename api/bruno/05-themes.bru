@@ -1,0 +1,24 @@
+meta {
+  name: themes
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/admin/themes
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("plasma-theme is the active theme", function() {
+    expect(res.getStatus()).to.equal(200);
+    const theme = res.getBody().data.find((entry) => entry.attributes.id === "plasma-theme");
+    expect(theme).to.not.equal(undefined);
+    expect(theme.attributes.active).to.equal(true);
+  });
+}

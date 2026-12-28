@@ -1,0 +1,36 @@
+/*
+ * Typefaces. All 14 UI families of the `font_family` setting and the
+ * monospace face ship with the theme (THEMES.md "Fonts": bundling is the safer default). Each face
+ * declares unicode-range per subset, so a browser downloads only the family in use and the scripts
+ * on the page. Stacks mirror FONT_OPTIONS in src/core/fonts.ts (a spec keeps them in step).
+ */
+@import '@fontsource-variable/onest/wght.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/roboto/wght.css';
+@import '@fontsource-variable/open-sans/wght.css';
+@import '@fontsource/lato/latin-400.css';
+@import '@fontsource/lato/latin-ext-400.css';
+@import '@fontsource/lato/latin-700.css';
+@import '@fontsource/lato/latin-ext-700.css';
+@import '@fontsource-variable/montserrat/wght.css';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-ext-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-ext-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-ext-600.css';
+@import '@fontsource/poppins/latin-700.css';
+@import '@fontsource/poppins/latin-ext-700.css';
+@import '@fontsource-variable/source-sans-3/wght.css';
+@import '@fontsource-variable/nunito/wght.css';
+@import '@fontsource-variable/raleway/wght.css';
+@import '@fontsource/ubuntu/latin-400.css';
+@import '@fontsource/ubuntu/latin-ext-400.css';
+@import '@fontsource/ubuntu/latin-500.css';
+@import '@fontsource/ubuntu/latin-ext-500.css';
+@import '@fontsource/ubuntu/latin-700.css';
+@import '@fontsource/ubuntu/latin-ext-700.css';
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';

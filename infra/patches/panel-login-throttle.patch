@@ -1,0 +1,13 @@
+--- a/app/Traits/Helpers/ThrottlesLogins.php	2026-12-22 03:45:45.036673953 +0000
++++ b/app/Traits/Helpers/ThrottlesLogins.php	2026-12-22 03:45:45.036673953 +0000
+@@ -62,7 +62,9 @@
+ 
+     protected function throttleUsernameField(): string
+     {
+-        return 'email';
++        // The login form posts `user` (username or e-mail); keying on `email` made every account
++        // share the `|IP` bucket, so three bad passwords from one IP locked every account behind it.
++        return 'user';
+     }
+ 
+     protected function maxLoginAttempts(): int

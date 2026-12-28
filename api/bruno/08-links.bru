@@ -1,0 +1,23 @@
+meta {
+  name: links
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/api/admin/extensions/plasma-theme/links
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("navigation links tree", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().links.length).to.be.above(0);
+    expect(res.getBody().links.map((link) => link.scope)).to.include("dashboard");
+  });
+}

@@ -1,0 +1,92 @@
+/*
+ * Stitch design motion: the game-poster marquee (login) and the ambient glow orbs (every screen).
+ * Copied from the <style> block of the Stitch screens, with the same reduced-motion cut-offs.
+ * Everything else in the design still uses `duration-state-change` + `ease-state-change`.
+ */
+
+@keyframes plasma-marquee-up {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(-50%);
+    }
+}
+
+@keyframes plasma-marquee-down {
+    0% {
+        transform: translateY(-50%);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+.plasma-marquee-up {
+    animation: plasma-marquee-up 32s linear infinite;
+    will-change: transform;
+}
+
+.plasma-marquee-down {
+    animation: plasma-marquee-down 32s linear infinite;
+    will-change: transform;
+}
+
+@keyframes plasma-orb-a {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(72px, 48px, 0) scale(1.1);
+    }
+    100% {
+        transform: translate3d(-32px, 84px, 0) scale(0.92);
+    }
+}
+
+@keyframes plasma-orb-b {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-76px, 72px, 0) scale(1.12);
+    }
+    100% {
+        transform: translate3d(40px, -72px, 0) scale(0.92);
+    }
+}
+
+.plasma-orb-a {
+    animation: plasma-orb-a 14s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.plasma-orb-b {
+    animation: plasma-orb-b 18s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+/* Lucide icons take their size from the font-size of the context, as the Material ligature did. */
+.plasma-icon {
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+}
+
+/* The mobile dashboard hides its scrollbars but keeps scrolling. */
+.plasma-no-scrollbar {
+    scrollbar-width: none;
+}
+
+.plasma-no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plasma-marquee-up,
+    .plasma-marquee-down,
+    .plasma-orb-a,
+    .plasma-orb-b {
+        animation: none;
+    }
+}

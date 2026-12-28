@@ -1,0 +1,286 @@
+/*
+ * Application shell (Stitch app shell). The sidebar, top bar, rail/dock and nav item classes live
+ * next to their markup (`styles.ts`, `AppLayout.tsx`); this file holds what Tailwind cannot
+ * express: the mobile drawer geometry, slot containment, the search overlay's responsive icon,
+ * the rail's active button and the dock's short labels, the dock's bottom clearance, and the
+ * power view's fit inside the server status card. The ambient orbs animate from stitch-motion.css.
+ */
+
+.plasma-shell {
+    /*
+     * The shell owns page width and gutters: PageContentBlock / ServerContentBlock (`page-width`,
+     * `my-(--layout-page-spacing)`) fill the main column instead of adding a second gutter.
+     */
+    --layout-content-width: 100%;
+    --layout-gutter: 0px;
+    --layout-page-spacing: 0px;
+}
+
+/* ---- Mobile drawer (below lg) ---------------------------------------------------------------- */
+@media (max-width: 63.999rem) {
+    .plasma-sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline: 0 auto;
+        z-index: 50;
+        inline-size: min(17rem, 86vw);
+        overflow-y: auto;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition:
+            transform var(--plasma-dur-medium) var(--plasma-ease),
+            visibility 0s linear var(--plasma-dur-medium);
+    }
+
+    .plasma-shell[data-plasma-drawer='open'] .plasma-sidebar {
+        transform: none;
+        visibility: visible;
+        transition: transform var(--plasma-dur-medium) var(--plasma-ease);
+    }
+}
+
+.plasma-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgb(0 0 0 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plasma-sidebar {
+        transition: none;
+    }
+}
+
+/* ---- Slot holders ---------------------------------------------------------------------------- */
+.plasma-nav-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-inline-size: 0;
+}
+
+.plasma-nav-slots:empty {
+    display: none;
+}
+
+.plasma-nav-slots > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+/* Plasma badge rows and extension badges: a quiet pill; inline colours from the link win. */
+.plasma-nav-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: auto;
+    padding: 1px 8px;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--primary) 15%, transparent);
+    color: var(--foreground);
+    font-family: var(--font-label);
+    font-size: var(--text-label-sm);
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+/* ---- Top bar search -------------------------------------------------------------------------- */
+/*
+ * `app.search` draws only its icon button (with the Tooltip, no wrapper). From `md` up the top
+ * bar draws the Stitch search field behind it and the button becomes a transparent full-field
+ * trigger, so the dialog and shortcut stay the Panel's own.
+ */
+@media (min-width: 48rem) {
+    .plasma-search-trigger > svg {
+        display: none;
+    }
+}
+
+/*
+ * The base.css outline is unlayered, so the trigger's `focus-visible:outline-none` utility cannot
+ * remove it. Below `md` the trigger is the icon button and keeps its `focus-visible:ring-2`; from
+ * `md` up the fake field's `group-focus-within` border + 1px ring is the focus line, and this
+ * outline would add a second one around it.
+ */
+.plasma-search-trigger:focus-visible {
+    outline: none;
+}
+
+/* ---- Server status card ---------------------------------------------------------------------- */
+/* The `server.power` view is portaled into the card: a row of compact buttons under the design. */
+.plasma-sidebar-power {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+.plasma-sidebar-power:empty {
+    display: none;
+}
+
+.plasma-sidebar-power .plasma-power {
+    flex-wrap: wrap;
+    min-inline-size: 0;
+}
+
+.plasma-sidebar-power .plasma-power[data-plasma-power-mode='sidebar'] {
+    inline-size: auto;
+}
+
+.plasma-sidebar-power .plasma-power[data-plasma-power-mode='sidebar'] > .plasma-power-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.plasma-sidebar-power .plasma-power[data-plasma-power-mode='sidebar'] > .plasma-power-group > .plasma-power-button {
+    inline-size: auto;
+    min-inline-size: 32px;
+    min-block-size: 32px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+}
+
+/* ---- Shell styles: topbar, rail and dock navigation ------------------------------------------ */
+/*
+ * The non-sidebar shell styles reuse the sidebar's nav item components with their own appearance.
+ * These rules cover what the utility recipes cannot: the rail's filled active icon button, the
+ * dock's two-line short labels, and how slot hosts and group blocks flow in a horizontal bar.
+ */
+
+/* The rail's active icon button is filled like the Theme Editor's own rail. */
+.plasma-shell-nav-rail .plasma-nav-item[data-status='active'],
+.plasma-shell-nav-rail .plasma-nav-item[data-status='active']:hover {
+    border-color: transparent;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.plasma-shell-nav-rail .plasma-nav-item[data-status='active'] .plasma-nav-icon {
+    color: inherit;
+}
+
+/* The active rail button is filled primary, so its focus line uses the foreground token to show. */
+.plasma-shell-nav-rail .plasma-nav-item[data-status='active']:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+}
+
+.plasma-shell-nav-rail .plasma-nav-icon,
+.plasma-shell-nav-dock .plasma-nav-icon {
+    font-size: 20px;
+    line-height: 24px;
+}
+
+.plasma-shell-nav-rail .plasma-nav-block + .plasma-nav-block {
+    border-block-start: 1px solid var(--border);
+    padding-block-start: 8px;
+}
+
+.plasma-shell-nav-rail .plasma-nav-slots {
+    align-items: center;
+    inline-size: 100%;
+}
+
+.plasma-shell-nav-rail .plasma-nav-slots > * {
+    max-inline-size: 100%;
+}
+
+.plasma-shell-nav-bar .plasma-nav-label,
+.plasma-shell-nav-dock .plasma-nav-label {
+    font-family: var(--font-label);
+}
+
+.plasma-shell-nav-dock .plasma-nav-label {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    flex: none;
+    max-inline-size: 100%;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-overflow: clip;
+    white-space: normal;
+    font-size: var(--text-label-sm);
+    line-height: 14px;
+}
+
+.plasma-shell-nav-bar .plasma-nav-item[data-status='active'] .plasma-nav-label,
+.plasma-shell-nav-dock .plasma-nav-item[data-status='active'] .plasma-nav-label {
+    font-weight: 600;
+}
+
+/* The badges are text pills; the rail and dock keep their text in the link title instead. */
+.plasma-shell-nav-rail .plasma-nav-badge,
+.plasma-shell-nav-dock .plasma-nav-badge {
+    display: none;
+}
+
+/* A slot mounted inside a horizontal bar or the dock sits inline with the links, not stacked. */
+.plasma-shell-nav-bar .plasma-nav-slots,
+.plasma-shell-nav-dock .plasma-nav-slots {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.plasma-shell-nav-bar .plasma-nav-slots > *,
+.plasma-shell-nav-dock .plasma-nav-slots > * {
+    flex: none;
+    max-inline-size: 16rem;
+}
+
+.plasma-shell-nav-bar .plasma-nav-block,
+.plasma-shell-nav-dock .plasma-nav-block {
+    flex: none;
+}
+
+/* Below the dock, the page keeps enough room to scroll its last row above it. */
+@media (min-width: 64rem) {
+    .plasma-dock-main {
+        padding-block-end: calc(var(--plasma-bottom-nav-height) + 40px + env(safe-area-inset-bottom));
+    }
+
+    /* A floating `power_dock` (dock / dock_labels) clears the shell's own bottom dock. */
+    .plasma-shell[data-plasma-shell='dock'] .plasma-power-dock {
+        inset-block-end: calc(var(--plasma-bottom-nav-height) + 28px + env(safe-area-inset-bottom));
+    }
+}
+
+/* ---- Sidebar item style (`sidebar_item_style`; `default` is the Stitch recipe in styles.ts) ---- */
+[data-plasma-sidebar-item='solid'] .plasma-sidebar .plasma-nav-item[data-status='active'] {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+[data-plasma-sidebar-item='solid'] .plasma-sidebar .plasma-nav-item[data-status='active'] .plasma-nav-icon {
+    color: inherit;
+}
+
+[data-plasma-sidebar-item^='gradient'] .plasma-sidebar .plasma-nav-item[data-status='active'] {
+    background: linear-gradient(90deg, color-mix(in oklab, var(--primary) 38%, transparent), transparent);
+}
+
+[data-plasma-sidebar-item='gradient_no_border'] .plasma-sidebar .plasma-nav-item[data-status='active'],
+[data-plasma-sidebar-item='normal_pills'] .plasma-sidebar .plasma-nav-item[data-status='active'] {
+    border-color: transparent;
+}
+
+[data-plasma-sidebar-item='normal_pills'] .plasma-sidebar .plasma-nav-item[data-status='active'] {
+    background: transparent;
+}
+
+[data-plasma-sidebar-item='normal_pills'] .plasma-sidebar .plasma-nav-item[data-status='active']::after {
+    content: '';
+    flex: none;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 9999px;
+    background: var(--primary);
+}

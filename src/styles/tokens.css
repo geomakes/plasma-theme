@@ -1,0 +1,400 @@
+/*
+ * Plasma token engine (deep obsidian & crimson). These tokens are the source of truth for the
+ * colour role pairs (light-* / dark-*), the type scale, radii, spacing names and transitions.
+ * Admin colour settings (the 16 --plasma-{dark,light}-* tokens the Panel writes into
+ * `:root:root`) feed the main roles; derived roles use color-mix or the fixed state colours the
+ * design defines.
+ *
+ * Tailwind v4 utilities are unprefixed (bg-dark-primary, text-headline-lg, p-md, rounded-lg ...).
+ * Custom CSS classes, variables and data attributes use the `plasma` prefix.
+ */
+
+@theme {
+    --font-body: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: var(--font-body);
+    --font-title: var(--font-body);
+    --font-label: var(--font-body);
+    --font-sans: var(--font-body);
+    --font-header: var(--font-body);
+    --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* ---- Stitch colour tokens: dark (Deep Obsidian & Crimson) -------------------------- */
+    --color-dark-surface: var(--plasma-dark-background, #0b0d10);
+    --color-dark-surface-container: var(--plasma-dark-background-secondary, #14171c);
+    --color-dark-surface-container-high: #1d2128;
+    --color-dark-on-surface: var(--plasma-dark-base, #f3f4f6);
+    --color-dark-on-surface-variant: var(--plasma-dark-muted, #9ca3af);
+    --color-dark-primary: var(--plasma-dark-primary, #dc2626);
+    --color-dark-on-primary: var(--plasma-dark-inverted, #ffffff);
+    /* Derived from the editable dark primary (70% primary + white) so changing the theme colour
+       recolours every accent icon/label too — the old fixed #ff6b78 broke the full theme change. */
+    --color-dark-primary-text: color-mix(in oklab, var(--plasma-dark-primary, #dc2626) 70%, #ffffff);
+    --color-dark-secondary: var(--plasma-dark-secondary, #7dd3fc);
+    --color-dark-on-secondary: #082f49;
+    --color-dark-outline: var(--plasma-dark-neutral, #262b31);
+    --color-dark-success: #4ade80;
+    --color-dark-on-success: #052e16;
+    --color-dark-warning: #fbbf24;
+    --color-dark-on-warning: #271700;
+    --color-dark-error: #dc2626;
+    --color-dark-on-error: #ffffff;
+
+    /* ---- Colour tokens: light --------------------------------------------
+       The dark palette's hues at the lightness white surfaces need: crimson H28, its near-complement
+       sky H235 and cool neutrals. Each text colour keeps 4.5:1 on the canvas and on its own 15% tint. */
+    --color-light-surface: var(--plasma-light-background, #f5f6f8);
+    --color-light-surface-container: var(--plasma-light-background-secondary, #ffffff);
+    --color-light-surface-container-high: #eceef2;
+    --color-light-on-surface: var(--plasma-light-base, #14171c);
+    --color-light-on-surface-variant: var(--plasma-light-muted, #565c67);
+    --color-light-primary: var(--plasma-light-primary, #b31919);
+    --color-light-on-primary: var(--plasma-light-inverted, #ffffff);
+    --color-light-primary-text: var(--plasma-light-primary, #b31919);
+    --color-light-secondary: var(--plasma-light-secondary, #04628a);
+    --color-light-on-secondary: #ffffff;
+    --color-light-outline: var(--plasma-light-neutral, #dfe2e7);
+    --color-light-success: #1a6f34;
+    --color-light-on-success: #ffffff;
+    --color-light-warning: #855600;
+    --color-light-on-warning: #ffffff;
+    --color-light-error: #b31919;
+    --color-light-on-error: #ffffff;
+
+    --color-terminal: #080a0d;
+    --color-on-terminal: #f3f4f6;
+
+    /* ---- Stitch type scale (fontSize config in tailwind.config.js) --------------------------- */
+    --text-headline-lg: 24px;
+    --text-headline-lg--line-height: 32px;
+    --text-headline-lg--letter-spacing: -0.02em;
+    --text-headline-lg--font-weight: 600;
+
+    --text-headline-md: 18px;
+    --text-headline-md--line-height: 24px;
+    --text-headline-md--letter-spacing: -0.015em;
+    --text-headline-md--font-weight: 600;
+
+    --text-title-md: 16px;
+    --text-title-md--line-height: 22px;
+    --text-title-md--letter-spacing: -0.01em;
+    --text-title-md--font-weight: 600;
+
+    --text-body-md: 14px;
+    --text-body-md--line-height: 22px;
+    --text-body-md--letter-spacing: 0em;
+    --text-body-md--font-weight: 400;
+
+    --text-body-sm: 13px;
+    --text-body-sm--line-height: 18px;
+    --text-body-sm--letter-spacing: 0em;
+    --text-body-sm--font-weight: 400;
+
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--letter-spacing: 0em;
+    --text-label-lg--font-weight: 600;
+
+    --text-label-md: 13px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--letter-spacing: 0em;
+    --text-label-md--font-weight: 500;
+
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-label-sm--letter-spacing: 0.01em;
+    --text-label-sm--font-weight: 500;
+
+    --text-mono-stat: 30px;
+    --text-mono-stat--line-height: 36px;
+    --text-mono-stat--letter-spacing: -0.02em;
+    --text-mono-stat--font-weight: 600;
+
+    --text-mono-md: 13px;
+    --text-mono-md--line-height: 18px;
+    --text-mono-md--letter-spacing: 0em;
+    --text-mono-md--font-weight: 500;
+
+    --text-mono-sm: 12px;
+    --text-mono-sm--line-height: 16px;
+    --text-mono-sm--letter-spacing: 0em;
+    --text-mono-sm--font-weight: 400;
+
+    /* ---- Stitch radii: 8/16/20/24/28/32px at the default --radius (12px), scaled by the setting -- */
+    --radius-sm: calc(var(--radius) * 2 / 3);
+    --radius-md: calc(var(--radius) * 4 / 3);
+    --radius-lg: calc(var(--radius) * 5 / 3);
+    --radius-xl: calc(var(--radius) * 2);
+    --radius-2xl: calc(var(--radius) * 7 / 3);
+    --radius-3xl: calc(var(--radius) * 8 / 3);
+
+    /* ---- Stitch spacing names (spacing config) ------------------------------------------------ */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 12px;
+    --spacing-lg: 16px;
+    --spacing-xl: 24px;
+    --spacing-2xl: 32px;
+    --spacing-sidebar: 272px;
+    --spacing-topbar: 64px;
+}
+
+/* ---- Base geometry and motion names ------------------------------------------------------------ */
+:root {
+    --radius: 12px;
+    --plasma-radius-pill: 9999px;
+
+    --layout-content-width: 80rem;
+    --layout-sidebar-width: 272px;
+    --layout-gutter: 24px;
+    --layout-auth-width: 27rem;
+    --plasma-topbar-height: 64px;
+    --plasma-mobile-topbar-height: 56px;
+    --plasma-bottom-nav-height: 56px;
+
+    --plasma-ease: cubic-bezier(0.2, 0, 0, 1);
+    --plasma-dur-fast: 150ms;
+    --plasma-dur-medium: 250ms;
+    --plasma-dur-slow: 320ms;
+    --plasma-press-scale: 0.97;
+}
+
+/* Stitch transition names: duration-state-change / ease-state-change (and surface-enter). */
+.duration-state-change {
+    transition-duration: 150ms;
+}
+.duration-surface-enter {
+    transition-duration: 250ms;
+}
+.ease-state-change,
+.ease-surface-enter {
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---- Scheme selection: the semantic tokens of the rest of the theme read the Stitch palette ----- */
+.dark {
+    --color-scheme: dark;
+
+    --background: var(--plasma-dark-background, #0b0d10);
+    --foreground: var(--plasma-dark-base, #f3f4f6);
+    --card: var(--plasma-dark-background-secondary, #14171c);
+    --card-foreground: var(--foreground);
+    --popover: #1d2128;
+    --popover-foreground: var(--foreground);
+    --muted: #171b21;
+    --muted-foreground: var(--plasma-dark-muted, #9ca3af);
+    --sunken: #080a0d;
+    --border: var(--plasma-dark-neutral, #262b31);
+    --input: #0b0d10;
+    --input-border: #3d454e;
+    --ring: var(--plasma-dark-primary, #dc2626);
+    --primary: var(--plasma-dark-primary, #dc2626);
+    --primary-foreground: var(--plasma-dark-inverted, #ffffff);
+    --secondary: #1d2128;
+    --secondary-foreground: var(--foreground);
+    /* Accent: softened crimson (85% primary + base, #e45349) — 4.8:1 on cards, 5.2:1 on the canvas. */
+    --accent: color-mix(in oklab, var(--plasma-dark-primary, #dc2626) 85%, var(--plasma-dark-base, #f3f4f6));
+    --accent-foreground: var(--plasma-dark-background, #0b0d10);
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --success: #4ade80;
+    --success-foreground: #052e16;
+    --warning: #fbbf24;
+    --warning-foreground: #271700;
+    --caution: #fbbf24;
+    --caution-foreground: #271700;
+    --state-foreground: #ffffff;
+    --chart-1: var(--plasma-dark-primary, #dc2626);
+    --chart-2: var(--plasma-dark-secondary, #7dd3fc);
+    --chart-3: #4ade80;
+    --chart-4: #fbbf24;
+    --chart-5: #ff6b78;
+    --sidebar: var(--plasma-dark-background-secondary, #14171c);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: color-mix(in oklab, var(--primary) 18%, var(--background));
+    --sidebar-primary-foreground: var(--foreground);
+    --sidebar-accent: #1d2128;
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--primary);
+    --selection: color-mix(in oklab, var(--primary) 30%, var(--background));
+    --selection-foreground: var(--foreground);
+    --theme-color: var(--background);
+    --scrollbar-thumb: var(--muted-foreground);
+    --scrollbar-thumb-fill: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+    --scrollbar-track: transparent;
+}
+
+.light {
+    --color-scheme: light;
+
+    --background: var(--plasma-light-background, #f5f6f8);
+    --foreground: var(--plasma-light-base, #14171c);
+    --card: var(--plasma-light-background-secondary, #ffffff);
+    --card-foreground: var(--foreground);
+    --popover: #ffffff;
+    --popover-foreground: var(--foreground);
+    --muted: #eceef2;
+    --muted-foreground: var(--plasma-light-muted, #565c67);
+    --sunken: #eceef2;
+    --border: var(--plasma-light-neutral, #dfe2e7);
+    --input: #ffffff;
+    --input-border: #949ca8;
+    --ring: var(--plasma-light-primary, #b31919);
+    --primary: var(--plasma-light-primary, #b31919);
+    --primary-foreground: var(--plasma-light-inverted, #ffffff);
+    --secondary: #eceef2;
+    --secondary-foreground: var(--foreground);
+    --accent: var(--plasma-light-primary, #b31919);
+    --accent-foreground: #ffffff;
+    --destructive: #b31919;
+    --destructive-foreground: #ffffff;
+    --success: #1a6f34;
+    --success-foreground: #ffffff;
+    --warning: #855600;
+    --warning-foreground: #ffffff;
+    --caution: #855600;
+    --caution-foreground: #ffffff;
+    --state-foreground: #ffffff;
+    --chart-1: var(--plasma-light-primary, #b31919);
+    --chart-2: var(--plasma-light-secondary, #04628a);
+    --chart-3: #1a6f34;
+    --chart-4: #855600;
+    --chart-5: #d9465a;
+    --sidebar: var(--plasma-light-background-secondary, #ffffff);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: color-mix(in oklab, var(--primary) 14%, var(--background));
+    --sidebar-primary-foreground: var(--foreground);
+    --sidebar-accent: #eceef2;
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--primary);
+    --selection: color-mix(in oklab, var(--primary) 22%, var(--background));
+    --selection-foreground: var(--foreground);
+    --theme-color: var(--background);
+    --scrollbar-thumb: var(--muted-foreground);
+    --scrollbar-thumb-fill: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+    --scrollbar-track: transparent;
+}
+
+/* Terminal and editor: always dark in both schemes (Stitch: terminal #080A0D, on-terminal #F3F4F6). */
+.dark,
+.light {
+    --terminal-background: #080a0d;
+    --terminal-foreground: #f3f4f6;
+    --terminal-cursor: #f3f4f6;
+    --terminal-selection: #262b31;
+    --terminal-selection-foreground: #f3f4f6;
+    --terminal-ansi-black: #1d2128;
+    --terminal-ansi-red: #ff6b78;
+    --terminal-ansi-green: #4ade80;
+    --terminal-ansi-yellow: #fbbf24;
+    --terminal-ansi-blue: #7dd3fc;
+    --terminal-ansi-magenta: #e879f9;
+    --terminal-ansi-cyan: #67e8f9;
+    --terminal-ansi-white: #f3f4f6;
+    --terminal-ansi-bright-black: #6b7280;
+    --terminal-ansi-bright-red: #ff8a94;
+    --terminal-ansi-bright-green: #86efac;
+    --terminal-ansi-bright-yellow: #fde68a;
+    --terminal-ansi-bright-blue: #bae6fd;
+    --terminal-ansi-bright-magenta: #f0abfc;
+    --terminal-ansi-bright-cyan: #a5f3fc;
+    --terminal-ansi-bright-white: #ffffff;
+
+    --editor-background: var(--terminal-background);
+    --editor-foreground: var(--terminal-foreground);
+    --editor-caret: #ff6b78;
+    --editor-selection: var(--terminal-selection);
+    --editor-selected-foreground: var(--terminal-selection-foreground);
+    --editor-muted: var(--terminal-ansi-bright-black);
+    --editor-border: color-mix(in oklab, white 8%, var(--editor-background));
+    --editor-active-line: color-mix(in oklab, white 4%, var(--editor-background));
+    --editor-tooltip: color-mix(in oklab, white 6%, var(--editor-background));
+    --editor-tooltip-border: color-mix(in oklab, white 14%, var(--editor-background));
+    --editor-search-match: color-mix(in oklab, var(--terminal-ansi-yellow) 28%, var(--editor-background));
+    --editor-search-match-selected: color-mix(in oklab, var(--terminal-ansi-yellow) 45%, var(--editor-background));
+    --editor-panel-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.6);
+    --editor-dialog-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.5);
+    --editor-syntax-keyword: var(--terminal-ansi-magenta);
+    --editor-syntax-name: var(--terminal-ansi-bright-red);
+    --editor-syntax-function: var(--terminal-ansi-blue);
+    --editor-syntax-constant: var(--terminal-ansi-bright-magenta);
+    --editor-syntax-definition: var(--terminal-ansi-cyan);
+    --editor-syntax-type: var(--terminal-ansi-yellow);
+    --editor-syntax-operator: var(--terminal-ansi-bright-blue);
+    --editor-syntax-string: var(--terminal-ansi-green);
+    --editor-syntax-invalid: var(--terminal-ansi-red);
+}
+
+/* ---- Font family setting: `font_family` writes data-plasma-font on <html> ------------------------ */
+[data-plasma-font='onest'] {
+    --font-body: 'Onest Variable', 'Onest', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='inter'] {
+    --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='roboto'] {
+    --font-body: 'Roboto Variable', 'Roboto', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='open-sans'] {
+    --font-body: 'Open Sans Variable', 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='lato'] {
+    --font-body: 'Lato', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='montserrat'] {
+    --font-body: 'Montserrat Variable', 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='poppins'] {
+    --font-body: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='source-sans'] {
+    --font-body: 'Source Sans 3 Variable', 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='nunito'] {
+    --font-body: 'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='raleway'] {
+    --font-body: 'Raleway Variable', 'Raleway', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='ubuntu'] {
+    --font-body: 'Ubuntu', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='dm-sans'] {
+    --font-body: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='plus-jakarta-sans'] {
+    --font-body: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+[data-plasma-font='geist'] {
+    --font-body: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Tailwind v4 emits  as a fixed 0.25rem; the Stitch config sets DEFAULT = 12px
+ * (borderRadius.DEFAULT). Unlayered, so it wins over the utility layer.
+ */
+.rounded {
+    border-radius: var(--radius);
+}
+
+/*
+ * Collision guard: the Stitch spacing names () also match Tailwind v4's
+ *  spacing lookup, so  resolves to 12px instead of the v3 container size.
+ * Restore the Tailwind v3 container scale the Stitch markup expects (screens use max-w-md, -lg, -xs).
+ */
+.max-w-xs {
+    max-width: 20rem;
+}
+.max-w-sm {
+    max-width: 24rem;
+}
+.max-w-md {
+    max-width: 28rem;
+}
+.max-w-lg {
+    max-width: 32rem;
+}
+.max-w-xl {
+    max-width: 36rem;
+}

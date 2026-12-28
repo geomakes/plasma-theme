@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Plasma backend tests, run from the panel root (/app) inside the QA container by
+  infra/docker/panel/qa-php.sh (pest with this file as configuration).
+  Every variable is forced: the container environment points at the live `panel` database,
+  and these tests must only ever touch the `testing` database.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.0/phpunit.xsd"
+         bootstrap="feature-bootstrap.php"
+         colors="false"
+         cacheDirectory="/tmp/php-tooling/plasma-phpunit-cache">
+  <source>
+    <include>
+      <directory suffix=".php">../../app</directory>
+      <directory suffix=".php">../../routes</directory>
+      <directory suffix=".php">../../database</directory>
+    </include>
+  </source>
+  <testsuites>
+    <testsuite name="Unit">
+      <directory>Unit</directory>
+    </testsuite>
+    <testsuite name="Feature">
+      <directory>Feature</directory>
+    </testsuite>
+  </testsuites>
+  <php>
+    <env name="APP_ENV" value="testing" force="true"/>
+    <env name="DB_DATABASE" value="testing" force="true"/>
+    <env name="CACHE_STORE" value="array" force="true"/>
+    <env name="SESSION_DRIVER" value="array" force="true"/>
+    <env name="QUEUE_CONNECTION" value="sync" force="true"/>
+    <env name="MAIL_MAILER" value="array" force="true"/>
+    <env name="RECAPTCHA_ENABLED" value="(false)" force="true"/>
+    <env name="PTERODACTYL_EXTENSIONS_DIRECTORY" value="/app/extensions" force="true"/>
+    <env name="PTERODACTYL_EXTENSIONS_FILES_DISK" value="plasma-testing" force="true"/>
+    <!-- The container also exports these into $_SERVER, which Laravel reads first. -->
+    <server name="APP_ENV" value="testing" force="true"/>
+    <server name="DB_DATABASE" value="testing" force="true"/>
+    <server name="CACHE_STORE" value="array" force="true"/>
+    <server name="SESSION_DRIVER" value="array" force="true"/>
+    <server name="QUEUE_CONNECTION" value="sync" force="true"/>
+  </php>
+</phpunit>

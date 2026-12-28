@@ -1,0 +1,36 @@
+/*
+ * Power controls: the Stitch button treatments live as Tailwind utilities in PowerControls.tsx;
+ * this sheet only places the floating dock. The shell's sidebar mount keeps its own layout rules
+ * in shell.css (icon row, 32px targets), so nothing here may override a page-header button.
+ */
+
+.plasma-power-dock {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 20px;
+    z-index: 35;
+    display: flex;
+    justify-content: center;
+    padding-inline: 16px;
+    pointer-events: none;
+}
+
+.plasma-power-dock > .plasma-power {
+    pointer-events: auto;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 639px) {
+    .plasma-power-dock {
+        inset-block-end: calc(var(--plasma-bottom-nav-height) + 16px + env(safe-area-inset-bottom));
+    }
+
+    .plasma-power-dock .plasma-power-label {
+        display: none;
+    }
+}

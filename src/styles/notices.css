@@ -1,0 +1,31 @@
+/*
+ * Floating notice layer (announcements, RAM alert, console notice, dashboard warnings).
+ * The layer is a fixed, top-centred stack over the page content: it does not take layout space
+ * and ignores pointer events (each notice opts back in). z-index 35 sits above the sticky page
+ * header (20) and the sidebar (30) but below the dialog overlay (40/50) and dropdowns.
+ */
+.plasma-notice-layer {
+    position: fixed;
+    inset-inline: 0;
+    top: 12px;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 12px;
+    pointer-events: none;
+}
+
+@media (max-width: 639px) {
+    .plasma-notice-layer {
+        top: 8px;
+        padding-inline: 8px;
+    }
+}
+
+/* Sonner paints a toast's second line for its own dark theme whatever the panel's scheme is, which
+   left the detail of every error almost white on white in the light one. */
+[data-sonner-toaster][data-sonner-toaster] [data-sonner-toast][data-sonner-toast] [data-description] {
+    color: var(--muted-foreground);
+}

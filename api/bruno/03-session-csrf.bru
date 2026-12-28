@@ -1,0 +1,28 @@
+meta {
+  name: session csrf
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: text/html
+}
+
+tests {
+  test("authenticated shell", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include('data-theme="plasma-theme"');
+    expect(res.getBody()).to.include('"username":"qa-admin"');
+  });
+  test("stores the post-login csrf token", function() {
+    const match = res.getBody().match(/name="csrf-token" content="([^"]+)"/);
+    expect(match).to.not.equal(null);
+    bru.setVar("csrfToken", match[1]);
+  });
+}

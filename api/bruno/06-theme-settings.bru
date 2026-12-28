@@ -1,0 +1,28 @@
+meta {
+  name: theme settings
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/admin/themes/plasma-theme/settings
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("settings manifest is served", function() {
+    expect(res.getStatus()).to.equal(200);
+    const settings = res.getBody().data;
+    expect(settings.length).to.be.above(40);
+    const keys = settings.map((entry) => entry.attributes.key);
+    for (const key of ["dark_primary", "light_primary", "border_radius", "seo_indexing"]) {
+      expect(keys).to.include(key);
+    }
+    expect(settings.find((entry) => entry.attributes.key === "dark_primary").attributes.value).to.match(/^#[0-9a-f]{6}$/i);
+  });
+}

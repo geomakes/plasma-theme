@@ -1,0 +1,243 @@
+# Plasma theme QA stack — everything runs in Docker (no host packages):
+#
+#   docker compose -f infra/docker/compose.yaml up -d --build      # db + php + web (http://127.0.0.1:8088)
+#   docker compose -f infra/docker/compose.yaml --profile tools run --rm php-qa       # Pest + PHPStan + Pint
+#   docker compose -f infra/docker/compose.yaml --profile tools run --rm e2e          # Playwright E2E/visual/a11y
+#   docker compose -f infra/docker/compose.yaml --profile tools run --rm k6           # k6 smoke
+#   docker compose -f infra/docker/compose.yaml --profile tools run --rm nuclei       # nuclei scan
+#   docker compose -f infra/docker/compose.yaml --profile tools run --rm trivy        # dependency/secret/misconfig scan
+#
+# ZAP runs with host networking through infra/scripts/zap-scan.sh (needs 127.0.0.1:8088).
+# The QA admin credentials live in the panel env below (local deployment only).
+
+name: plasma-qa
+
+x-panel-env: &panel-env
+  APP_NAME: "Pterodactyl"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_ENVIRONMENT_ONLY: "true"
+  APP_URL: http://127.0.0.1:8088
+  APP_TIMEZONE: UTC
+  APP_LOCALE: en
+  APP_SERVICE_AUTHOR: noreply@example.com
+  # QA-only fixed values so the stack is reproducible; rotate for anything real.
+  APP_KEY: "${QA_APP_KEY:-base64:aFPJcN16hkh+3UyZzFRMTPi5npXC1W2hJnWF2s7IYik=}"
+  HASHIDS_SALT: "172e33cfb034f874bf2d1414a4cc726d"
+  HASHIDS_LENGTH: "8"
+  DB_CONNECTION: mysql
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_DATABASE: panel
+  DB_USERNAME: panel
+  DB_PASSWORD: panelpass123
+  CACHE_STORE: file
+  SESSION_DRIVER: file
+  QUEUE_CONNECTION: sync
+  MAIL_MAILER: log
+  RECAPTCHA_ENABLED: "false"
+  QA_ADMIN_USERNAME: qa-admin
+  QA_ADMIN_EMAIL: qa@example.com
+  QA_ADMIN_PASSWORD: "${QA_ADMIN_PASSWORD:-Qa-Panel-Pass-123!}"
+  QA_ADMIN_FIRST: QA
+  QA_ADMIN_LAST: Admin
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: panel
+      MARIADB_USER: panel
+      MARIADB_PASSWORD: panelpass123
+      MARIADB_ROOT_PASSWORD: rootpass123
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/10-testing.sql:ro
+    ports:
+      - "127.0.0.1:3307:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  php:
+    build:
+      context: ../..
+      dockerfile: infra/docker/panel/Dockerfile
+      target: prod
+      args:
+        PANEL_COMMIT: 21303c33a5202a54a65ca01fdd13bbae56174805
+    image: plasma-panel:qa
+    restart: unless-stopped
+    environment: *panel-env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - panel-storage:/app/storage
+      - panel-public:/app/public
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(@fsockopen(\"127.0.0.1\", 9000) ? 0 : 1);'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      php:
+        condition: service_healthy
+    # Chromium inside the Playwright container refuses single-label hostnames such as `web`
+    # (ERR_CONNECTION_REFUSED even when mapped), so the stack also exposes a dotted alias used by
+    # the browser suites. `web` stays for curl/k6/Go clients.
+    networks:
+      default:
+        aliases:
+          - panel.plasma.test
+    ports:
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - panel-public:/var/www/html/public:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/auth/login >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # ------------------------------------------------------------------------------------------
+  # Temporary public exposure: Cloudflare quick tunnel (no account needed, random URL).
+  #   docker compose -f infra/docker/compose.yaml --profile tunnel up -d tunnel
+  #   docker compose -f infra/docker/compose.yaml logs tunnel | grep trycloudflare.com
+  #   docker compose -f infra/docker/compose.yaml --profile tunnel stop tunnel
+  # Host networking lets cloudflared reach the host-published http://127.0.0.1:8088 while staying
+  # inside Docker (no binary installed on the host). The URL is public while the defaults of this
+  # file are in the repository: set QA_ADMIN_PASSWORD and QA_APP_KEY before starting the stack, and
+  # stop the tunnel when the demo is over.
+  # ------------------------------------------------------------------------------------------
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    container_name: plasma-qa-tunnel
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - tunnel
+      - --no-autoupdate
+      - --url
+      - http://127.0.0.1:8088
+
+  # ------------------------------------------------------------------------------------------
+  # Quality tools (one-shot containers; see infra/scripts/qa.sh)
+  # ------------------------------------------------------------------------------------------
+  php-qa:
+    build:
+      context: ../..
+      dockerfile: infra/docker/panel/Dockerfile
+      target: qa
+      args:
+        PANEL_COMMIT: 21303c33a5202a54a65ca01fdd13bbae56174805
+    image: plasma-panel:qa-dev
+    profiles: ["tools"]
+    environment: *panel-env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../..:/theme
+    working_dir: /app
+
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    profiles: ["tools"]
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      E2E_BASE_URL: http://panel.plasma.test
+      QA_BASE_URL: http://panel.plasma.test
+      E2E_USER: qa-admin
+      E2E_PASSWORD: "${QA_ADMIN_PASSWORD:-Qa-Panel-Pass-123!}"
+      E2E_NO_SANDBOX: "1"
+    working_dir: /work
+    volumes:
+      - ../..:/work
+    ipc: host
+    shm_size: 1g
+    command: ["npx", "playwright", "test"]
+
+  k6:
+    image: grafana/k6:latest
+    profiles: ["tools"]
+    depends_on:
+      web:
+        condition: service_healthy
+    # The workspace lives under a private (0700) home; run as root like the other QA tools so the
+    # mount is readable, and mount only the perf scripts.
+    user: "0:0"
+    environment:
+      QA_BASE_URL: http://panel.plasma.test
+    volumes:
+      - ../../perf:/work/perf:ro
+    working_dir: /work
+    command: ["run", "/work/perf/k6-smoke.js"]
+
+  nuclei:
+    image: projectdiscovery/nuclei:latest
+    profiles: ["tools"]
+    depends_on:
+      web:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    volumes:
+      - ../../reports:/reports
+      - nuclei-templates:/root/nuclei-templates
+    command:
+      - >-
+        nuclei -update-templates -silent &&
+        nuclei -u http://panel.plasma.test -severity info,low,medium,high,critical -etags dos,intrusive
+        -rl 100 -c 25 -timeout 8 -jsonl -o /reports/security/nuclei.jsonl -silent
+
+  trivy:
+    image: aquasec/trivy:latest
+    profiles: ["tools"]
+    volumes:
+      - ../..:/scan:ro
+      - ../../reports:/reports
+      - trivy-cache:/root/.cache
+    command:
+      - "fs"
+      - "--scanners"
+      - "vuln,secret,misconfig"
+      - "--skip-dirs"
+      - "node_modules"
+      - "--skip-dirs"
+      - "dist"
+      - "--skip-dirs"
+      - ".panel"
+      - "--skip-dirs"
+      - "reports"
+      - "--skip-dirs"
+      - "coverage"
+      - "--skip-dirs"
+      - ".git"
+      - "--skip-dirs"
+      - "e2e/.auth"
+      - "--format"
+      - "json"
+      - "--output"
+      - "/reports/security/trivy.json"
+      - "/scan"
+
+volumes:
+  db-data:
+  panel-storage:
+  panel-public:
+  nuclei-templates:
+  trivy-cache:

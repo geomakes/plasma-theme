@@ -1,0 +1,28 @@
+/*
+ * Startup area (Stitch "Plasma Server - Startup"): only what Tailwind cannot express inline — the
+ * small saving/switching ring. Surfaces, type and spacing are the Stitch utilities in the TSX and
+ * the tokens in styles/tokens.css.
+ */
+
+@keyframes plasma-startup-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.plasma-startup-spinner {
+    display: inline-block;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    flex: none;
+    border: 2px solid color-mix(in oklab, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    border-radius: 9999px;
+    animation: plasma-startup-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plasma-startup-spinner {
+        animation: none;
+    }
+}

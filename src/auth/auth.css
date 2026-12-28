@@ -1,0 +1,102 @@
+/*
+ * Auth area (Stitch login — game marquee). The screens are built with Tailwind utilities in
+ * src/auth/*.tsx; this file covers what utilities cannot: letting the login page's own full-screen
+ * split take over `layout.auth`'s frame, the submit spinner and the captcha widget's width.
+ * Imported by src/theme.css.
+ */
+
+/*
+ * page.auth.login draws its own full screen (header, footer, ambient orbs, marquee). When that page
+ * is inside the frame, hide the frame's chrome and let <main> and the column fill the viewport.
+ * `:has()` keeps this in CSS only: the login page never has to tell the eager layout who it is, and
+ * client-side navigation between auth pages updates it with the DOM.
+ */
+.plasma-auth-frame:has([data-plasma-login]) .plasma-auth-layout-chrome,
+.plasma-auth-frame:has([data-plasma-login]) .plasma-auth-layout-orb {
+    display: none;
+}
+
+.plasma-auth-frame:has([data-plasma-login]) .plasma-auth-layout-main {
+    padding: 0;
+    align-items: stretch;
+    justify-content: flex-start;
+}
+
+.plasma-auth-frame:has([data-plasma-login]) .plasma-auth-layout-body {
+    max-width: none;
+    width: 100%;
+}
+
+/* A captcha provider iframe can be wider than the 380px column on a phone; keep it scrollable. */
+.plasma-auth-captcha-box {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.plasma-auth-captcha-box iframe {
+    max-inline-size: 100%;
+}
+
+@keyframes plasma-auth-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.plasma-auth-spinner {
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: plasma-auth-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plasma-auth-spinner {
+        animation: none;
+    }
+}
+
+/* ---- Login art fade ---------------------------------------------------------------------------- */
+/*
+ * The art dissolves into the page instead of being covered by a strip of colour. The stops follow a
+ * smootherstep curve: opacity starts and ends flat, so neither end of the fade reads as a line.
+ */
+.plasma-login-fade-start,
+.plasma-login-fade-end {
+    --plasma-login-fade-size: min(26rem, 60%);
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        rgb(0 0 0 / 0.01) calc(var(--plasma-login-fade-size) * 0.1),
+        rgb(0 0 0 / 0.06) calc(var(--plasma-login-fade-size) * 0.2),
+        rgb(0 0 0 / 0.16) calc(var(--plasma-login-fade-size) * 0.3),
+        rgb(0 0 0 / 0.32) calc(var(--plasma-login-fade-size) * 0.4),
+        rgb(0 0 0 / 0.5) calc(var(--plasma-login-fade-size) * 0.5),
+        rgb(0 0 0 / 0.68) calc(var(--plasma-login-fade-size) * 0.6),
+        rgb(0 0 0 / 0.84) calc(var(--plasma-login-fade-size) * 0.7),
+        rgb(0 0 0 / 0.94) calc(var(--plasma-login-fade-size) * 0.8),
+        rgb(0 0 0 / 0.99) calc(var(--plasma-login-fade-size) * 0.9),
+        #000 calc(var(--plasma-login-fade-size) * 1)
+    );
+}
+
+.plasma-login-fade-end {
+    mask-image: linear-gradient(
+        to left,
+        transparent 0,
+        rgb(0 0 0 / 0.01) calc(var(--plasma-login-fade-size) * 0.1),
+        rgb(0 0 0 / 0.06) calc(var(--plasma-login-fade-size) * 0.2),
+        rgb(0 0 0 / 0.16) calc(var(--plasma-login-fade-size) * 0.3),
+        rgb(0 0 0 / 0.32) calc(var(--plasma-login-fade-size) * 0.4),
+        rgb(0 0 0 / 0.5) calc(var(--plasma-login-fade-size) * 0.5),
+        rgb(0 0 0 / 0.68) calc(var(--plasma-login-fade-size) * 0.6),
+        rgb(0 0 0 / 0.84) calc(var(--plasma-login-fade-size) * 0.7),
+        rgb(0 0 0 / 0.94) calc(var(--plasma-login-fade-size) * 0.8),
+        rgb(0 0 0 / 0.99) calc(var(--plasma-login-fade-size) * 0.9),
+        #000 calc(var(--plasma-login-fade-size) * 1)
+    );
+}

@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Registro de actividad',
+    'subtitle' => 'Historial cronológico de acciones de energía, archivos y configuración.',
+    'loading' => 'Cargando actividad',
+    'load_error' => 'No se pudo cargar el registro de actividad.',
+    'retry' => 'Reintentar',
+    'timeline_label' => 'Eventos recientes',
+    'filter_event' => 'Filtrar por evento',
+    'filter_user' => 'Filtrar por usuario',
+    'all_events' => 'Todos los eventos',
+    'all_users' => 'Todos los usuarios',
+    'clear_filters' => 'Limpiar filtros',
+    'empty_title' => 'Aún no hay actividad',
+    'empty_description_account' => 'Las acciones realizadas en tu cuenta aparecerán aquí.',
+    'empty_description_server' => 'Las acciones realizadas en este servidor aparecerán aquí.',
+    'empty_description_admin' => 'Las acciones realizadas en el panel de administración aparecerán aquí.',
+    'filtered_empty_title' => 'Sin actividad coincidente',
+    'filtered_empty_description' => 'Ninguna actividad coincide con los filtros seleccionados.',
+    'system_actor' => 'Sistema',
+    'via_api' => 'API',
+    'via_sftp' => 'SFTP',
+    'user_agent_aria' => 'Agente de usuario: :userAgent',
+    'metadata_button' => 'Ver metadatos adicionales del evento',
+    'metadata_title' => 'Metadatos',
+    'metadata_description' => 'Propiedades adicionales registradas para este evento.',
+    'close' => 'Cerrar',
+    'pagination_label' => 'Páginas de actividad',
+    'showing' => 'Mostrando :from–:to de :total resultados',
+    'page_of' => 'Página :page de :total',
+    'previous_page' => 'Página anterior',
+    'next_page' => 'Página siguiente',
+];

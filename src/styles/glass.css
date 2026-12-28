@@ -1,0 +1,5 @@
+/*
+ * Surface helpers. Plasma is flat: no backdrop-filter anywhere. The
+ * `plasma-glass` and `plasma-glass-float` class names stay because src/ui/Glass.tsx uses them;
+ * both now render solid tonal surfaces, and floating layers get the elevation shadow.
+ */

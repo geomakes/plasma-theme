@@ -1,0 +1,11 @@
+# Plasma backend analysis: the panel's own configuration (level, rules, stubs, type aliases),
+# applied to the extension's PHP instead of the panel's app/ directory.
+includes:
+    - %currentWorkingDirectory%/phpstan.neon
+
+parameters:
+    paths!:
+        - ../../app
+        - ../../routes
+        - ../../database
+    ignoreErrors!: []

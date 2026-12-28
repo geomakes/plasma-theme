@@ -1,0 +1,34 @@
+/*
+ * Account area (Profile, Security, OAuth, API Keys, SSH Keys and Activity pages). The screens are
+ * built with Tailwind utilities in src/account/*.tsx; this file only holds what utilities cannot
+ * express: the busy spinner. Imported by src/theme.css.
+ */
+
+@keyframes plasma-account-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.plasma-account-spinner {
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+    animation: plasma-account-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plasma-account-spinner {
+        animation: none;
+    }
+}
+
+/* Larger spinner for the two-step verification QR panel while the secret loads. */
+.plasma-account-spinner-lg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+}

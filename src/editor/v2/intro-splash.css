@@ -1,0 +1,435 @@
+/*
+ * Theme Editor intro splash (Stitch "Intro Splash" screen): the GEOMAKES gear-G mark draws itself,
+ * the wordmark letters rise in, the accent line grows and the subtitle fades in over the organic
+ * blob stage. All motion is disabled under prefers-reduced-motion.
+ */
+
+/*
+ * The liquid glows: the original design's slow drift, red on the left and blue on the right, on
+ * paths about twice as fast so that it can be perceived in the three seconds the splash lasts.
+ */
+@keyframes glowAppear {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes glowDriftA {
+    from {
+        transform: translate3d(-6%, -4%, 0) scale(0.98);
+    }
+    to {
+        transform: translate3d(6%, 5%, 0) scale(1.12);
+    }
+}
+@keyframes glowDriftB {
+    from {
+        transform: translate3d(7%, 6%, 0) scale(1.04);
+    }
+    to {
+        transform: translate3d(-7%, -5%, 0) scale(1.16);
+    }
+}
+
+@keyframes organicRipple {
+    0% {
+        transform: scale(0.55);
+        opacity: 0;
+    }
+    22% {
+        opacity: 0.35;
+    }
+    100% {
+        transform: scale(1.75);
+        opacity: 0;
+    }
+}
+
+@keyframes floatMote {
+    0% {
+        transform: translate3d(0, 18px, 0) scale(0.6);
+        opacity: 0;
+    }
+    30% {
+        opacity: 0.65;
+    }
+    70% {
+        opacity: 0.45;
+    }
+    100% {
+        transform: translate3d(14px, -42px, 0) scale(1.1);
+        opacity: 0;
+    }
+}
+
+@keyframes logoContainerBreathe {
+    0%,
+    100% {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+    50% {
+        transform: scale(1.03) translate3d(0, -6px, 0);
+    }
+}
+
+@keyframes haloIn {
+    to {
+        opacity: 0.34;
+    }
+}
+@keyframes haloBreathe {
+    0%,
+    100% {
+        opacity: 0.34;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.5;
+        transform: scale(1.03);
+    }
+}
+
+@keyframes lobeBody {
+    from {
+        transform: scale(1.09, 0.95);
+    }
+    to {
+        transform: scale(0.95, 1.1);
+    }
+}
+@keyframes lobeReach {
+    from {
+        transform: translate3d(-9%, 6%, 0) scale(0.96, 1.06);
+    }
+    to {
+        transform: translate3d(13%, -9%, 0) scale(1.16, 0.98);
+    }
+}
+@keyframes lobeSwing {
+    from {
+        transform: translate3d(9%, -6%, 0) scale(1.08, 0.96);
+    }
+    to {
+        transform: translate3d(-13%, 10%, 0) scale(0.98, 1.16);
+    }
+}
+
+@keyframes drawGStroke {
+    0% {
+        stroke-dashoffset: 720;
+        opacity: 1;
+    }
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+}
+
+@keyframes growCrossbar {
+    0% {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+@keyframes sproutTooth {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0) scale(0.4, 0.05);
+    }
+    15% {
+        opacity: 1;
+    }
+    65% {
+        opacity: 1;
+        transform: translate3d(0, -2px, 0) scale(1.03, 1.06);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1, 1);
+    }
+}
+
+@keyframes letterOrganicIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0) scale(0.8);
+        filter: blur(8px);
+    }
+    65% {
+        opacity: 1;
+        transform: translate3d(0, -3px, 0) scale(1.03);
+        filter: blur(0px);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0px);
+    }
+}
+
+@keyframes subtitleOrganicReveal {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        filter: blur(5px);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        filter: blur(0px);
+    }
+}
+
+@keyframes accentLineGrow {
+    0% {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    100% {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+/*
+ * The glows are gradients drawn once and then only moved: the container drifts and its lights drift
+ * inside it, which changes the outline like the blurred, morphing shapes they replace. Blurring up to
+ * 780 px again on every frame made the mark draw itself in jerks.
+ */
+.glow-lobe {
+    position: absolute;
+    background-image: radial-gradient(
+        closest-side,
+        currentColor 42%,
+        color-mix(in srgb, currentColor 48%, transparent) 72%,
+        transparent
+    );
+    opacity: 0.6;
+    will-change: transform;
+}
+/* The body of the glow; the other two only soften and stretch its outline. */
+.glow-lobe-1 {
+    inset: -3%;
+    opacity: 0.72;
+    animation: lobeBody 3.4s ease-in-out infinite alternate;
+}
+.glow-lobe-2 {
+    inset: 2% 24% 26% 4%;
+    opacity: 0.4;
+    animation: lobeReach 2.8s ease-in-out infinite alternate;
+}
+.glow-lobe-3 {
+    inset: 26% 4% 2% 24%;
+    opacity: 0.4;
+    animation: lobeSwing 3.1s ease-in-out infinite alternate;
+}
+
+.anim-blob-a,
+.anim-blob-b {
+    will-change: transform, opacity;
+}
+.anim-blob-a {
+    animation:
+        glowAppear 0.6s ease-out,
+        glowDriftA 4s ease-in-out infinite alternate;
+}
+.anim-blob-b {
+    animation:
+        glowAppear 0.6s ease-out,
+        glowDriftB 4.6s ease-in-out infinite alternate;
+}
+.anim-ripple-1 {
+    animation: organicRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) 0.12s infinite;
+    will-change: transform, opacity;
+}
+.anim-ripple-2 {
+    animation: organicRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) 1.32s infinite;
+    will-change: transform, opacity;
+}
+.anim-mote {
+    animation: floatMote 6.5s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+.anim-logo-breathe {
+    animation: logoContainerBreathe 4.2s ease-in-out 1.1s infinite;
+    will-change: transform;
+}
+
+/* The red light around the mark, in its own shape. The blur is inside the image, so it is drawn once. */
+.gear-halo {
+    position: absolute;
+    inset: -24%;
+    background: center / contain no-repeat
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='70 70 740 740'%3E%3Cfilter id='b' x='-30%25' y='-30%25' width='160%25' height='160%25'%3E%3CfeGaussianBlur stdDeviation='26'/%3E%3C/filter%3E%3Cg filter='url(%23b)' fill='%23dc2626'%3E%3Cpath d='M 528 342 A 132 132 0 1 0 572 440' fill='none' stroke='%23dc2626' stroke-width='90'/%3E%3Crect x='430' y='386' width='232' height='86' rx='8'/%3E%3Cpath transform='translate(440 440) rotate(29.4)' d='M-20-231H38V-163H-20Z'/%3E%3Crect transform='translate(440 440) rotate(-6.5)' x='-29' y='-232' width='58' height='68'/%3E%3Crect transform='translate(440 440) rotate(-42.5)' x='-29' y='-232' width='58' height='68'/%3E%3Crect transform='translate(440 440) rotate(-79)' x='-29' y='-232' width='58' height='68'/%3E%3Crect transform='translate(440 440) rotate(-115.5)' x='-29' y='-232' width='58' height='68'/%3E%3Crect transform='translate(440 440) rotate(-148.5)' x='-29' y='-232' width='58' height='68'/%3E%3Crect transform='translate(440 440) rotate(-179)' x='-29' y='-232' width='58' height='68'/%3E%3Crect transform='translate(440 440) rotate(146.5)' x='-29' y='-232' width='58' height='68'/%3E%3Crect transform='translate(440 440) rotate(116)' x='-29' y='-232' width='58' height='68'/%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0;
+    animation:
+        haloIn 0.7s ease-out 0.35s forwards,
+        haloBreathe 4.2s ease-in-out 1.05s infinite;
+    will-change: opacity, transform;
+}
+.anim-logo-breathe > svg {
+    position: relative;
+}
+
+.g-arc-draw {
+    stroke-dasharray: 740;
+    stroke-dashoffset: 740;
+    animation: drawGStroke 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards;
+}
+
+.g-crossbar-grow {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: right center;
+    animation: growCrossbar 0.34s cubic-bezier(0.34, 1.35, 0.64, 1) 0.5s forwards;
+}
+
+.g-tooth {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: sproutTooth 0.34s cubic-bezier(0.34, 1.5, 0.64, 1) forwards;
+}
+.g-tooth-1 {
+    animation-delay: 0.1s;
+}
+.g-tooth-2 {
+    animation-delay: 0.16s;
+}
+.g-tooth-3 {
+    animation-delay: 0.22s;
+}
+.g-tooth-4 {
+    animation-delay: 0.28s;
+}
+.g-tooth-5 {
+    animation-delay: 0.34s;
+}
+.g-tooth-6 {
+    animation-delay: 0.4s;
+}
+.g-tooth-7 {
+    animation-delay: 0.46s;
+}
+.g-tooth-8 {
+    animation-delay: 0.52s;
+}
+.g-tooth-9 {
+    animation-delay: 0.58s;
+}
+
+.brand-letter {
+    display: inline-block;
+    opacity: 0;
+    animation: letterOrganicIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.bl-1 {
+    animation-delay: 0.52s;
+}
+.bl-2 {
+    animation-delay: 0.56s;
+}
+.bl-3 {
+    animation-delay: 0.6s;
+}
+.bl-4 {
+    animation-delay: 0.64s;
+}
+.bl-5 {
+    animation-delay: 0.68s;
+}
+.bl-6 {
+    animation-delay: 0.72s;
+}
+.bl-7 {
+    animation-delay: 0.76s;
+}
+.bl-8 {
+    animation-delay: 0.8s;
+}
+
+.anim-accent-line {
+    opacity: 0;
+    transform-origin: center;
+    animation: accentLineGrow 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.78s forwards;
+}
+.anim-subtitle-text {
+    opacity: 0;
+    animation: subtitleOrganicReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.86s forwards;
+}
+
+/* The overlay covers the editor from the very first paint (no fade-in: the editor must never
+   flash through before the intro) and fades out at the end to reveal it. */
+.plasma-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background-color: var(--background);
+}
+/* What the animation covers is not painted until it starts to leave (and Tab does not reach it). */
+.plasma-shell:has(> .plasma-intro:not(.plasma-intro-leave)) > :not(.plasma-intro) {
+    visibility: hidden;
+}
+.plasma-intro-leave {
+    animation: plasmaIntroOut 420ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
+    pointer-events: none;
+}
+@keyframes plasmaIntroOut {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .anim-blob-a,
+    .anim-blob-b,
+    .anim-ripple-1,
+    .anim-ripple-2,
+    .anim-mote,
+    .anim-logo-breathe,
+    .g-arc-draw,
+    .g-crossbar-grow,
+    .g-tooth,
+    .brand-letter,
+    .anim-accent-line,
+    .anim-subtitle-text {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+    }
+    /* These keep their own strength: at full opacity they would hide the mark's edges. */
+    .glow-lobe,
+    .gear-halo {
+        animation: none;
+    }
+    .gear-halo {
+        opacity: 0.34;
+    }
+    .plasma-intro-leave {
+        animation-duration: 1ms;
+    }
+}
+
+/* Small screens: scale the 420px stage down so the mark never overflows. */
+@media (max-width: 560px) {
+    .plasma-intro {
+        padding: 24px;
+    }
+    .plasma-intro > div:last-child > div:first-child {
+        width: 280px;
+        height: 280px;
+    }
+    .plasma-intro h1 {
+        font-size: 30px;
+    }
+}

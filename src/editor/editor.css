@@ -1,0 +1,81 @@
+/*
+ * Theme Editor (admin area, /panel/plasma): page header, section rail, settings cards, form
+ * primitives, list cards, live preview and the dialogs it opens. Every rule reads the Stitch
+ * semantic roles from tokens.css (--card, --border, --primary, --foreground, ...), so the dark
+ * and light palettes and the admin colour overrides follow automatically. Own class names keep
+ * the plasma-editor- prefix; layout responds to the editor's own inline size because the admin
+ * content column is 358px on a phone and 1110px at 1440.
+ */
+
+/* ---- Editor accents (scheme-aware; the primary text role is not a semantic token) ------------ */
+.dark {
+    --plasma-editor-accent-text: #ff6b78;
+    --plasma-editor-danger-text: #ff8a94;
+    --plasma-editor-card-shadow: none;
+    --plasma-editor-float-shadow: 0 18px 48px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+}
+
+.light {
+    --plasma-editor-accent-text: var(--color-light-primary-text, #b31919);
+    --plasma-editor-danger-text: var(--color-light-error, #b31919);
+    --plasma-editor-card-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 16px 36px -28px rgb(16 24 40 / 0.3);
+    --plasma-editor-float-shadow: 0 18px 48px rgb(16 24 40 / 0.16), 0 2px 8px rgb(16 24 40 / 0.08);
+}
+
+/* ---- Page frame ------------------------------------------------------------------------------ */
+.plasma-editor {
+    container-name: plasma-editor;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-inline-size: 0;
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 22px;
+    color-scheme: var(--color-scheme, dark);
+}
+
+/* ---- Page header ----------------------------------------------------------------------------- */
+
+.plasma-editor-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px 8px 14px;
+    border: 1px solid color-mix(in oklab, var(--destructive) 45%, var(--border));
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--destructive) 12%, var(--card));
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.plasma-editor-banner-text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.plasma-editor-banner-text strong {
+    color: var(--plasma-editor-danger-text);
+    font-weight: 600;
+}
+
+/* ---- Empty, loading and no-results states ---------------------------------------------------- */
+
+.plasma-editor .plasma-empty {
+    inline-size: 100%;
+    min-block-size: 0;
+    padding: 28px 18px;
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--background) 60%, transparent);
+}
+
+.plasma-editor > .plasma-empty {
+    padding-block: 44px;
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklab, var(--card) 65%, transparent);
+}

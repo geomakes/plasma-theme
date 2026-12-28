@@ -1,0 +1,43 @@
+/*
+ * Theme Editor (v2) — the full-screen Stitch editor. Layout and controls use the theme's
+ * Tailwind tokens; this file only holds what utilities cannot express: the opening brand
+ * splash, the preview scroll area and the reduced-motion fallback.
+ */
+
+.plasma-v2 {
+    isolation: isolate;
+}
+
+.plasma-v2-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--outline) transparent;
+}
+
+/* Small screens: the controls column takes the full width and the preview stacks below. */
+@media (max-width: 1100px) {
+    .plasma-v2 {
+        flex-wrap: wrap;
+        overflow-y: auto;
+    }
+    .plasma-v2 > aside {
+        position: sticky;
+        top: 0;
+        flex-direction: row;
+        width: 100%;
+        height: auto;
+        padding: 8px 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--outline);
+    }
+    .plasma-v2 > aside > div {
+        flex-direction: row;
+    }
+    .plasma-v2 > section {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid var(--outline);
+    }
+    .plasma-v2 > main {
+        min-height: 480px;
+    }
+}

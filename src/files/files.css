@@ -1,0 +1,64 @@
+/*
+ * Files area (Stitch "Plasma Server - Files"): only what Tailwind cannot express inline — the
+ * refresh/saving spin, the saving veil spinner and hiding the native search clear control so the
+ * themed clear button is the only one. Layout, colour, type and spacing are the Stitch utilities
+ * in the TSX and the tokens in styles/tokens.css.
+ */
+
+@keyframes plasma-file-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.plasma-file-spin {
+    animation: plasma-file-spin 0.9s linear infinite;
+}
+
+/* A small ring for the editor's saving state; inherits currentColor. */
+.plasma-editor-spinner {
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    border: 2px solid color-mix(in oklab, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    border-radius: 9999px;
+    animation: plasma-file-spin 0.8s linear infinite;
+}
+
+.plasma-editor-spinner-light {
+    color: var(--on-terminal);
+}
+
+/* The themed clear button replaces the browser's own search cancel affordance. */
+.plasma-files-search::-webkit-search-cancel-button,
+.plasma-files-search::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plasma-file-spin,
+    .plasma-editor-spinner {
+        animation: none;
+    }
+}
+
+/*
+ * Stitch "Plasma Server - File Editor": the canvas fills the card so the chrome bar and the IDE
+ * status bar fit on one screen. The Panel's CodeMirror container defaults to calc(100dvh - 20rem);
+ * the theme's Monaco host uses the same height (MonacoCodeEditor HOST_CLASS).
+ */
+@media (min-width: 640px) {
+    [data-plasma-editor='codemirror'] > div {
+        height: calc(100dvh - 26rem);
+        min-height: 20rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    [data-plasma-editor='codemirror'] > div {
+        height: calc(100dvh - 27rem);
+    }
+}

@@ -1,0 +1,25 @@
+meta {
+  name: extensions
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/admin/extensions
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("plasma-theme is installed and enabled", function() {
+    expect(res.getStatus()).to.equal(200);
+    const theme = res.getBody().data.find((entry) => entry.id === "plasma-theme");
+    expect(theme).to.not.equal(undefined);
+    expect(theme.name).to.equal("Plasma");
+    expect(theme.enabled).to.equal(true);
+  });
+}

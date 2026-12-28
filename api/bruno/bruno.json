@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Plasma theme API (QA)",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

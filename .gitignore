@@ -1,0 +1,12 @@
+/.panel
+/dist/
+/node_modules/
+/vendor/
+*.pteroext
+
+# QA artifacts
+/coverage/
+/reports/
+/test-results/
+/e2e/.auth/
+/.stryker-tmp/

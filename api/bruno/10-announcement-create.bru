@@ -1,0 +1,43 @@
+meta {
+  name: announcement create
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/admin/extensions/plasma-theme/announcements
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-CSRF-TOKEN: {{csrfToken}}
+  Origin: {{baseUrl}}
+}
+
+body:json {
+  {
+    "enabled": true,
+    "variation": "split",
+    "placement": "above-content",
+    "type": "info",
+    "icon": "info",
+    "title": "Bruno QA announcement",
+    "text": "Created by the Bruno API collection and deleted right after.",
+    "button_label": null,
+    "button_link": null,
+    "egg_ids": null,
+    "node_ids": null,
+    "is_permanent": true,
+    "expires_at": null
+  }
+}
+
+tests {
+  test("announcement is created", function() {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().data.title).to.equal("Bruno QA announcement");
+    bru.setVar("announcementId", res.getBody().data.id);
+  });
+}

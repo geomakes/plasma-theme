@@ -1,0 +1,3417 @@
+openapi: 3.0.3
+info:
+  title: 'Pterodactyl API Reference - plasma-theme'
+  description: 'OpenAPI reference for the Application, Client, and Admin APIs.'
+  version: 1.0.0
+servers:
+  -
+    url: 'http://localhost:8088'
+tags:
+  -
+    name: 'Admin API'
+    description: 'Root administrator endpoints for managing panel configuration and resources.'
+  -
+    name: 'Application API'
+    description: 'Root administrator endpoints for managing panel resources using application API tokens.'
+  -
+    name: Authentication
+    description: 'Browser session authentication endpoints used by the panel frontend.'
+  -
+    name: 'Client API'
+    description: 'Endpoints authenticated as a panel user using a client API token.'
+  -
+    name: Endpoints
+    description: ''
+  -
+    name: Plasma
+    description: 'Endpoints of the Plasma theme extension.'
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Application API requests require an application API token, or a client API token, that belongs to a root administrator. Admin API requests require a client API token that belongs to a root administrator, and reject application API tokens. Client API requests require a client API token.'
+    panelSession:
+      type: apiKey
+      in: cookie
+      name: pterodactyl_session
+      description: 'Browser session cookie used by the panel frontend.'
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required:
+        - errors
+      properties:
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+              - code
+              - status
+              - detail
+            properties:
+              code:
+                type: string
+              status:
+                type: string
+              detail:
+                type: string
+    ValidationErrorEnvelope:
+      type: object
+      required:
+        - errors
+      properties:
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+              - code
+              - status
+              - detail
+            properties:
+              code:
+                type: string
+              status:
+                type: string
+              detail:
+                type: string
+              meta:
+                type: object
+                properties:
+                  source_field:
+                    type: string
+                    example: email
+                  rule:
+                    type: string
+                    example: required
+    ClientCreateAFolderRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 'Must not be greater than 100 characters.'
+          example: b
+        slug:
+          type: string
+          description: 'Must not be greater than 100 characters.'
+          example: 'n'
+          nullable: true
+        color:
+          type: string
+          description: ''
+          example: architecto
+        parent_id:
+          type: integer
+          description: ''
+          example: 16
+          nullable: true
+      required:
+        - name
+        - color
+    ClientUpdateAFolderRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: 'Must not be greater than 100 characters.'
+          example: b
+        slug:
+          type: string
+          description: 'Must not be greater than 100 characters.'
+          example: 'n'
+          nullable: true
+        color:
+          type: string
+          description: ''
+          example: architecto
+        parent_id:
+          type: integer
+          description: ''
+          example: 16
+          nullable: true
+        sort_order:
+          type: integer
+          description: 'Must be at least 0. Must not be greater than 100000.'
+          example: 22
+    ClientFileAServerInAFolderRequest:
+      type: object
+      properties:
+        server_id:
+          type: integer
+          description: 'Internal id of the server.'
+          example: 4
+      required:
+        - server_id
+    AdminCreateAnAnnouncementRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: 'The enabled.'
+          example: true
+        variation:
+          type: string
+          description: 'The variation.'
+          example: example
+          enum:
+            - split
+            - solid
+            - outline
+        placement:
+          type: string
+          description: 'The placement.'
+          example: example
+          enum:
+            - above-content
+            - topbar
+        type:
+          type: string
+          description: 'The type.'
+          example: example
+          enum:
+            - info
+            - success
+            - warning
+            - error
+        icon:
+          type: string
+          description: 'The icon. Must match the regex /^[a-z0-9-]+$/. Must not be greater than 64 characters.'
+          example: example
+        title:
+          type: string
+          description: 'The title. Must not be greater than 255 characters.'
+          example: example
+          nullable: true
+        text:
+          type: string
+          description: 'The text. Must not be greater than 5000 characters.'
+          example: example
+          nullable: true
+        button_label:
+          type: string
+          description: 'The button label. Must not be greater than 255 characters.'
+          example: example
+          nullable: true
+        button_link:
+          type: string
+          description: 'The button link. Must not be greater than 500 characters.'
+          example: example
+          nullable: true
+        egg_ids:
+          type: array
+          description: 'Must match an existing stored value.'
+          example:
+            - example
+          items:
+            type: integer
+        node_ids:
+          type: array
+          description: 'Must match an existing stored value.'
+          example:
+            - example
+          items:
+            type: integer
+        is_permanent:
+          type: boolean
+          description: 'The is permanent.'
+          example: true
+        expires_at:
+          type: string
+          description: 'The expires at. Must be a valid date.'
+          example: example
+          nullable: true
+        order:
+          type: array
+          description: 'Resource IDs in the desired display order. Must be between -100000 and 100000.'
+          example:
+            - 3
+            - 1
+            - 2
+          items:
+            type: integer
+            nullable: true
+      required:
+        - variation
+        - placement
+        - type
+        - icon
+    AdminUpdateAnAnnouncementRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+          description: 'The enabled.'
+          example: true
+        variation:
+          type: string
+          description: 'The variation.'
+          example: example
+          enum:
+            - split
+            - solid
+            - outline
+        placement:
+          type: string
+          description: 'The placement.'
+          example: example
+          enum:
+            - above-content
+            - topbar
+        type:
+          type: string
+          description: 'The type.'
+          example: example
+          enum:
+            - info
+            - success
+            - warning
+            - error
+        icon:
+          type: string
+          description: 'The icon. Must match the regex /^[a-z0-9-]+$/. Must not be greater than 64 characters.'
+          example: example
+        title:
+          type: string
+          description: 'The title. Must not be greater than 255 characters.'
+          example: example
+          nullable: true
+        text:
+          type: string
+          description: 'The text. Must not be greater than 5000 characters.'
+          example: example
+          nullable: true
+        button_label:
+          type: string
+          description: 'The button label. Must not be greater than 255 characters.'
+          example: example
+          nullable: true
+        button_link:
+          type: string
+          description: 'The button link. Must not be greater than 500 characters.'
+          example: example
+          nullable: true
+        egg_ids:
+          type: array
+          description: 'Must match an existing stored value.'
+          example:
+            - example
+          items:
+            type: integer
+        node_ids:
+          type: array
+          description: 'Must match an existing stored value.'
+          example:
+            - example
+          items:
+            type: integer
+        is_permanent:
+          type: boolean
+          description: 'The is permanent.'
+          example: true
+        expires_at:
+          type: string
+          description: 'The expires at. Must be a valid date.'
+          example: example
+          nullable: true
+        order:
+          type: array
+          description: 'Resource IDs in the desired display order. Must be between -100000 and 100000.'
+          example:
+            - 3
+            - 1
+            - 2
+          items:
+            type: integer
+            nullable: true
+    AdminUploadAnEggCardImageRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: 'The image file (multipart/form-data).'
+      required:
+        - file
+    AdminCreateANavigationLinkRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          description: 'The type.'
+          example: example
+          enum:
+            - link
+            - dropdown
+            - badge
+        scope:
+          type: string
+          description: 'The scope.'
+          example: example
+          enum:
+            - dashboard
+            - account
+            - server
+            - always
+        parent_id:
+          type: integer
+          description: 'The parent id.'
+          example: 1
+          nullable: true
+        label:
+          type: string
+          description: 'The label. Must not be greater than 100 characters.'
+          example: example
+        url:
+          type: string
+          description: 'The URL. Must not be greater than 500 characters.'
+          example: 'https://example.com/server.jar'
+          nullable: true
+        icon:
+          type: string
+          description: 'The icon. Must match the regex /^[a-z0-9-]+$/. Must not be greater than 50 characters.'
+          example: example
+          nullable: true
+        new_tab:
+          type: boolean
+          description: 'The new tab.'
+          example: true
+        enabled:
+          type: boolean
+          description: 'The enabled.'
+          example: true
+        permission:
+          type: string
+          description: 'The permission. Must match the regex /^[a-z0-9.*_-]*$/. Must not be greater than 80 characters.'
+          example: example
+          nullable: true
+        badge_text:
+          type: string
+          description: 'The badge text. Must not be greater than 24 characters.'
+          example: example
+          nullable: true
+        badge_background:
+          type: string
+          description: 'The badge background. Must match the regex /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.'
+          example: example
+          nullable: true
+        badge_color:
+          type: string
+          description: 'The badge color. Must match the regex /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.'
+          example: example
+          nullable: true
+        badge_icon:
+          type: string
+          description: 'The badge icon. Must match the regex /^[a-z0-9-]+$/. Must not be greater than 50 characters.'
+          example: example
+          nullable: true
+      required:
+        - type
+        - label
+    AdminReorderNavigationLinksRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          description: 'Entry ids in their new order.'
+          example:
+            - 3
+            - 1
+            - 2
+          items:
+            type: integer
+        parent_id:
+          type: integer
+          description: 'Parent dropdown id, or null for top-level entries.'
+          example: 16
+          nullable: true
+      required:
+        - ids
+    AdminResetANavigationScopeRequest:
+      type: object
+      properties:
+        scope:
+          type: string
+          description: 'dashboard, account or server.'
+          example: server
+      required:
+        - scope
+    AdminUpdateANavigationLinkRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          description: 'The type.'
+          example: example
+          enum:
+            - link
+            - dropdown
+            - badge
+        scope:
+          type: string
+          description: 'The scope.'
+          example: example
+          enum:
+            - dashboard
+            - account
+            - server
+            - always
+        parent_id:
+          type: integer
+          description: 'The parent id.'
+          example: 1
+          nullable: true
+        label:
+          type: string
+          description: 'The label. Must not be greater than 100 characters.'
+          example: example
+        url:
+          type: string
+          description: 'The URL. Must not be greater than 500 characters.'
+          example: 'https://example.com/server.jar'
+          nullable: true
+        icon:
+          type: string
+          description: 'The icon. Must match the regex /^[a-z0-9-]+$/. Must not be greater than 50 characters.'
+          example: example
+          nullable: true
+        new_tab:
+          type: boolean
+          description: 'The new tab.'
+          example: true
+        enabled:
+          type: boolean
+          description: 'The enabled.'
+          example: true
+        permission:
+          type: string
+          description: 'The permission. Must match the regex /^[a-z0-9.*_-]*$/. Must not be greater than 80 characters.'
+          example: example
+          nullable: true
+        badge_text:
+          type: string
+          description: 'The badge text. Must not be greater than 24 characters.'
+          example: example
+          nullable: true
+        badge_background:
+          type: string
+          description: 'The badge background. Must match the regex /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.'
+          example: example
+          nullable: true
+        badge_color:
+          type: string
+          description: 'The badge color. Must match the regex /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.'
+          example: example
+          nullable: true
+        badge_icon:
+          type: string
+          description: 'The badge icon. Must match the regex /^[a-z0-9-]+$/. Must not be greater than 50 characters.'
+          example: example
+          nullable: true
+    AdminReorderOAuthProvidersRequest:
+      type: object
+      properties:
+        providers:
+          type: array
+          description: 'Pairs of provider id and order.'
+          example:
+            -
+              id: 1
+              order: 0
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                description: ''
+                example: 16
+              order:
+                type: integer
+                description: 'Must be at least 0. Must not be greater than 1000.'
+                example: 22
+            required:
+              - id
+              - order
+      required:
+        - providers
+    ClientListNavigationLinksResponseBody:
+      type: object
+      example:
+        links:
+          -
+            id: 1
+            type: link
+            scope: dashboard
+            label: Servers
+            url: /
+            icon: server
+            new_tab: false
+            enabled: true
+            permission: null
+            order: 0
+            badge_text: null
+            badge_background: null
+            badge_color: null
+            badge_icon: null
+            children: {  }
+      properties:
+        links:
+          type: array
+          example:
+            -
+              id: 1
+              type: link
+              scope: dashboard
+              label: Servers
+              url: /
+              icon: server
+              new_tab: false
+              enabled: true
+              permission: null
+              order: 0
+              badge_text: null
+              badge_background: null
+              badge_color: null
+              badge_icon: null
+              children: {  }
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              type:
+                type: string
+                example: link
+              scope:
+                type: string
+                example: dashboard
+              label:
+                type: string
+                example: Servers
+              url:
+                type: string
+                example: /
+              icon:
+                type: string
+                example: server
+              new_tab:
+                type: boolean
+                example: false
+              enabled:
+                type: boolean
+                example: true
+              permission:
+                type: string
+                example: null
+                nullable: true
+              order:
+                type: integer
+                example: 0
+              badge_text:
+                type: string
+                example: null
+                nullable: true
+              badge_background:
+                type: string
+                example: null
+                nullable: true
+              badge_color:
+                type: string
+                example: null
+                nullable: true
+              badge_icon:
+                type: string
+                example: null
+                nullable: true
+              children:
+                type: array
+                example: {  }
+    ClientMapEggUUIDsToCardImagesResponseBody:
+      type: object
+      example:
+        data:
+          5e1f6a2b-7c3d-4e8f-9a0b-1c2d3e4f5a6b: /extension-files/plasma-theme/0123456789abcdef0123456789abcdef01234567.png
+      properties:
+        data:
+          type: object
+          properties:
+            5e1f6a2b-7c3d-4e8f-9a0b-1c2d3e4f5a6b:
+              type: string
+              example: /extension-files/plasma-theme/0123456789abcdef0123456789abcdef01234567.png
+    ClientListServersForTheSwitcherResponseBody:
+      type: object
+      example:
+        data:
+          -
+            identifier: 0b6c1d2e
+            uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+            name: Survival
+            status: running
+      properties:
+        data:
+          type: array
+          example:
+            -
+              identifier: 0b6c1d2e
+              uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+              name: Survival
+              status: running
+          items:
+            type: object
+            properties:
+              identifier:
+                type: string
+                example: 0b6c1d2e
+              uuid:
+                type: string
+                example: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+              name:
+                type: string
+                example: Survival
+              status:
+                type: string
+                example: running
+    ClientListMyServerFoldersResponseBody:
+      type: object
+      example:
+        data:
+          -
+            id: 1
+            parent_id: null
+            name: Minecraft
+            slug: minecraft
+            color: '#6bdacc'
+            sort_order: 0
+            children: {  }
+            servers:
+              -
+                id: 4
+                uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                name: Survival
+                sort_order: 0
+            server_count: 1
+        server_ids_in_folders:
+          - 4
+      properties:
+        data:
+          type: array
+          example:
+            -
+              id: 1
+              parent_id: null
+              name: Minecraft
+              slug: minecraft
+              color: '#6bdacc'
+              sort_order: 0
+              children: {  }
+              servers:
+                -
+                  id: 4
+                  uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                  name: Survival
+                  sort_order: 0
+              server_count: 1
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              parent_id:
+                type: string
+                example: null
+                nullable: true
+              name:
+                type: string
+                example: Minecraft
+              slug:
+                type: string
+                example: minecraft
+              color:
+                type: string
+                example: '#6bdacc'
+              sort_order:
+                type: integer
+                example: 0
+              children:
+                type: array
+                example: {  }
+              servers:
+                type: array
+                example:
+                  -
+                    id: 4
+                    uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                    name: Survival
+                    sort_order: 0
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 4
+                    uuid:
+                      type: string
+                      example: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                    name:
+                      type: string
+                      example: Survival
+                    sort_order:
+                      type: integer
+                      example: 0
+              server_count:
+                type: integer
+                example: 1
+        server_ids_in_folders:
+          type: array
+          example:
+            - 4
+          items:
+            type: integer
+    ClientCreateAFolderResponseBody:
+      type: object
+      example:
+        data:
+          id: 1
+          parent_id: null
+          name: Minecraft
+          slug: minecraft
+          color: '#6bdacc'
+          sort_order: 0
+          children: {  }
+          servers:
+            -
+              id: 4
+              uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+              name: Survival
+              sort_order: 0
+          server_count: 1
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            parent_id:
+              type: string
+              example: null
+              nullable: true
+            name:
+              type: string
+              example: Minecraft
+            slug:
+              type: string
+              example: minecraft
+            color:
+              type: string
+              example: '#6bdacc'
+            sort_order:
+              type: integer
+              example: 0
+            children:
+              type: array
+              example: {  }
+            servers:
+              type: array
+              example:
+                -
+                  id: 4
+                  uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                  name: Survival
+                  sort_order: 0
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 4
+                  uuid:
+                    type: string
+                    example: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                  name:
+                    type: string
+                    example: Survival
+                  sort_order:
+                    type: integer
+                    example: 0
+            server_count:
+              type: integer
+              example: 1
+    ClientShowOneOfMyFoldersResponseBody:
+      type: object
+      example:
+        data:
+          id: 1
+          parent_id: null
+          name: Minecraft
+          slug: minecraft
+          color: '#6bdacc'
+          sort_order: 0
+          children: {  }
+          servers:
+            -
+              id: 4
+              uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+              name: Survival
+              sort_order: 0
+          server_count: 1
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            parent_id:
+              type: string
+              example: null
+              nullable: true
+            name:
+              type: string
+              example: Minecraft
+            slug:
+              type: string
+              example: minecraft
+            color:
+              type: string
+              example: '#6bdacc'
+            sort_order:
+              type: integer
+              example: 0
+            children:
+              type: array
+              example: {  }
+            servers:
+              type: array
+              example:
+                -
+                  id: 4
+                  uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                  name: Survival
+                  sort_order: 0
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 4
+                  uuid:
+                    type: string
+                    example: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                  name:
+                    type: string
+                    example: Survival
+                  sort_order:
+                    type: integer
+                    example: 0
+            server_count:
+              type: integer
+              example: 1
+    ClientUpdateAFolderResponseBody:
+      type: object
+      example:
+        data:
+          id: 1
+          parent_id: null
+          name: Minecraft
+          slug: minecraft
+          color: '#6bdacc'
+          sort_order: 0
+          children: {  }
+          servers:
+            -
+              id: 4
+              uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+              name: Survival
+              sort_order: 0
+          server_count: 1
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            parent_id:
+              type: string
+              example: null
+              nullable: true
+            name:
+              type: string
+              example: Minecraft
+            slug:
+              type: string
+              example: minecraft
+            color:
+              type: string
+              example: '#6bdacc'
+            sort_order:
+              type: integer
+              example: 0
+            children:
+              type: array
+              example: {  }
+            servers:
+              type: array
+              example:
+                -
+                  id: 4
+                  uuid: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                  name: Survival
+                  sort_order: 0
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 4
+                  uuid:
+                    type: string
+                    example: 0b6c1d2e-3f40-4a5b-9c6d-7e8f90a1b2c3
+                  name:
+                    type: string
+                    example: Survival
+                  sort_order:
+                    type: integer
+                    example: 0
+            server_count:
+              type: integer
+              example: 1
+    ClientFileAServerInAFolderResponseBody:
+      type: object
+      example:
+        success: true
+      properties:
+        success:
+          type: boolean
+          example: true
+    ClientListMyLinkedSignInAccountsResponseBody:
+      type: object
+      example:
+        data:
+          -
+            id: 3
+            provider:
+              id: 1
+              name: Discord
+              provider_key: discord
+              provider_type: discord
+              icon: discord
+              button_colour: '#5865F2'
+            provider_email: me@example.com
+            provider_name: me
+            provider_avatar: null
+            created_at: '2026-12-18T12:00:00+00:00'
+        providers:
+          -
+            id: 1
+            name: Discord
+            provider_key: discord
+            provider_type: discord
+            icon: discord
+            button_colour: '#5865F2'
+      properties:
+        data:
+          type: array
+          example:
+            -
+              id: 3
+              provider:
+                id: 1
+                name: Discord
+                provider_key: discord
+                provider_type: discord
+                icon: discord
+                button_colour: '#5865F2'
+              provider_email: me@example.com
+              provider_name: me
+              provider_avatar: null
+              created_at: '2026-12-18T12:00:00+00:00'
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 3
+              provider:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                    example: Discord
+                  provider_key:
+                    type: string
+                    example: discord
+                  provider_type:
+                    type: string
+                    example: discord
+                  icon:
+                    type: string
+                    example: discord
+                  button_colour:
+                    type: string
+                    example: '#5865F2'
+              provider_email:
+                type: string
+                example: me@example.com
+              provider_name:
+                type: string
+                example: me
+              provider_avatar:
+                type: string
+                example: null
+                nullable: true
+              created_at:
+                type: string
+                example: '2026-12-18T12:00:00+00:00'
+        providers:
+          type: array
+          example:
+            -
+              id: 1
+              name: Discord
+              provider_key: discord
+              provider_type: discord
+              icon: discord
+              button_colour: '#5865F2'
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: Discord
+              provider_key:
+                type: string
+                example: discord
+              provider_type:
+                type: string
+                example: discord
+              icon:
+                type: string
+                example: discord
+              button_colour:
+                type: string
+                example: '#5865F2'
+    AdminListAnnouncementsResponseBody:
+      type: object
+      example:
+        data:
+          -
+            id: 1
+            enabled: true
+            variation: split
+            placement: above-content
+            type: info
+            icon: bullhorn
+            title: Maintenance
+            text: 'Node restarts at 02:00 UTC.'
+            button_label: null
+            button_link: null
+            egg_ids: null
+            node_ids:
+              - 1
+            is_permanent: false
+            expires_at: '2026-12-31T00:00:00+00:00'
+            order: 0
+            created_at: '2026-12-18T12:00:00+00:00'
+            updated_at: '2026-12-18T12:00:00+00:00'
+      properties:
+        data:
+          type: array
+          example:
+            -
+              id: 1
+              enabled: true
+              variation: split
+              placement: above-content
+              type: info
+              icon: bullhorn
+              title: Maintenance
+              text: 'Node restarts at 02:00 UTC.'
+              button_label: null
+              button_link: null
+              egg_ids: null
+              node_ids:
+                - 1
+              is_permanent: false
+              expires_at: '2026-12-31T00:00:00+00:00'
+              order: 0
+              created_at: '2026-12-18T12:00:00+00:00'
+              updated_at: '2026-12-18T12:00:00+00:00'
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              enabled:
+                type: boolean
+                example: true
+              variation:
+                type: string
+                example: split
+              placement:
+                type: string
+                example: above-content
+              type:
+                type: string
+                example: info
+              icon:
+                type: string
+                example: bullhorn
+              title:
+                type: string
+                example: Maintenance
+              text:
+                type: string
+                example: 'Node restarts at 02:00 UTC.'
+              button_label:
+                type: string
+                example: null
+                nullable: true
+              button_link:
+                type: string
+                example: null
+                nullable: true
+              egg_ids:
+                type: string
+                example: null
+                nullable: true
+              node_ids:
+                type: array
+                example:
+                  - 1
+                items:
+                  type: integer
+              is_permanent:
+                type: boolean
+                example: false
+              expires_at:
+                type: string
+                example: '2026-12-31T00:00:00+00:00'
+              order:
+                type: integer
+                example: 0
+              created_at:
+                type: string
+                example: '2026-12-18T12:00:00+00:00'
+              updated_at:
+                type: string
+                example: '2026-12-18T12:00:00+00:00'
+    AdminCreateAnAnnouncementResponseBody:
+      type: object
+      example:
+        data:
+          id: 1
+          enabled: true
+          variation: split
+          placement: above-content
+          type: info
+          icon: bullhorn
+          title: Maintenance
+          text: 'Node restarts at 02:00 UTC.'
+          button_label: null
+          button_link: null
+          egg_ids: null
+          node_ids:
+            - 1
+          is_permanent: false
+          expires_at: '2026-12-31T00:00:00+00:00'
+          order: 0
+          created_at: '2026-12-18T12:00:00+00:00'
+          updated_at: '2026-12-18T12:00:00+00:00'
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            enabled:
+              type: boolean
+              example: true
+            variation:
+              type: string
+              example: split
+            placement:
+              type: string
+              example: above-content
+            type:
+              type: string
+              example: info
+            icon:
+              type: string
+              example: bullhorn
+            title:
+              type: string
+              example: Maintenance
+            text:
+              type: string
+              example: 'Node restarts at 02:00 UTC.'
+            button_label:
+              type: string
+              example: null
+              nullable: true
+            button_link:
+              type: string
+              example: null
+              nullable: true
+            egg_ids:
+              type: string
+              example: null
+              nullable: true
+            node_ids:
+              type: array
+              example:
+                - 1
+              items:
+                type: integer
+            is_permanent:
+              type: boolean
+              example: false
+            expires_at:
+              type: string
+              example: '2026-12-31T00:00:00+00:00'
+            order:
+              type: integer
+              example: 0
+            created_at:
+              type: string
+              example: '2026-12-18T12:00:00+00:00'
+            updated_at:
+              type: string
+              example: '2026-12-18T12:00:00+00:00'
+    AdminListAnnouncementTargetsResponseBody:
+      type: object
+      example:
+        nodes:
+          -
+            id: 1
+            name: 'Node 1'
+            fqdn: node1.example.com
+        eggs:
+          -
+            id: 1
+            name: Paper
+            tags:
+              - minecraft
+      properties:
+        nodes:
+          type: array
+          example:
+            -
+              id: 1
+              name: 'Node 1'
+              fqdn: node1.example.com
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: 'Node 1'
+              fqdn:
+                type: string
+                example: node1.example.com
+        eggs:
+          type: array
+          example:
+            -
+              id: 1
+              name: Paper
+              tags:
+                - minecraft
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: Paper
+              tags:
+                type: array
+                example:
+                  - minecraft
+                items:
+                  type: string
+    AdminUpdateAnAnnouncementResponseBody:
+      type: object
+      example:
+        data:
+          id: 1
+          enabled: true
+          variation: split
+          placement: above-content
+          type: info
+          icon: bullhorn
+          title: Maintenance
+          text: 'Node restarts at 02:00 UTC.'
+          button_label: null
+          button_link: null
+          egg_ids: null
+          node_ids:
+            - 1
+          is_permanent: false
+          expires_at: '2026-12-31T00:00:00+00:00'
+          order: 0
+          created_at: '2026-12-18T12:00:00+00:00'
+          updated_at: '2026-12-18T12:00:00+00:00'
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            enabled:
+              type: boolean
+              example: true
+            variation:
+              type: string
+              example: split
+            placement:
+              type: string
+              example: above-content
+            type:
+              type: string
+              example: info
+            icon:
+              type: string
+              example: bullhorn
+            title:
+              type: string
+              example: Maintenance
+            text:
+              type: string
+              example: 'Node restarts at 02:00 UTC.'
+            button_label:
+              type: string
+              example: null
+              nullable: true
+            button_link:
+              type: string
+              example: null
+              nullable: true
+            egg_ids:
+              type: string
+              example: null
+              nullable: true
+            node_ids:
+              type: array
+              example:
+                - 1
+              items:
+                type: integer
+            is_permanent:
+              type: boolean
+              example: false
+            expires_at:
+              type: string
+              example: '2026-12-31T00:00:00+00:00'
+            order:
+              type: integer
+              example: 0
+            created_at:
+              type: string
+              example: '2026-12-18T12:00:00+00:00'
+            updated_at:
+              type: string
+              example: '2026-12-18T12:00:00+00:00'
+    AdminDeleteAnAnnouncementResponseBody:
+      type: object
+      example:
+        ok: true
+      properties:
+        ok:
+          type: boolean
+          example: true
+    AdminListEggsWithTheirCardImageResponseBody:
+      type: object
+      example:
+        data:
+          -
+            id: 1
+            uuid: 5e1f6a2b-7c3d-4e8f-9a0b-1c2d3e4f5a6b
+            name: Paper
+            tags:
+              - minecraft
+            image: /extension-files/plasma-theme/0123456789abcdef0123456789abcdef01234567.png
+      properties:
+        data:
+          type: array
+          example:
+            -
+              id: 1
+              uuid: 5e1f6a2b-7c3d-4e8f-9a0b-1c2d3e4f5a6b
+              name: Paper
+              tags:
+                - minecraft
+              image: /extension-files/plasma-theme/0123456789abcdef0123456789abcdef01234567.png
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              uuid:
+                type: string
+                example: 5e1f6a2b-7c3d-4e8f-9a0b-1c2d3e4f5a6b
+              name:
+                type: string
+                example: Paper
+              tags:
+                type: array
+                example:
+                  - minecraft
+                items:
+                  type: string
+              image:
+                type: string
+                example: /extension-files/plasma-theme/0123456789abcdef0123456789abcdef01234567.png
+    AdminUploadAnEggCardImageResponseBody:
+      type: object
+      example:
+        image: /extension-files/plasma-theme/0123456789abcdef0123456789abcdef01234567.png
+      properties:
+        image:
+          type: string
+          example: /extension-files/plasma-theme/0123456789abcdef0123456789abcdef01234567.png
+    AdminRemoveAnEggCardImageResponseBody:
+      type: object
+      example:
+        image: null
+      properties:
+        image:
+          type: string
+          example: null
+          nullable: true
+    AdminListNavigationLinksAdminResponseBody:
+      type: object
+      example:
+        links:
+          -
+            id: 7
+            type: dropdown
+            scope: server
+            label: Overview
+            url: ''
+            icon: terminal
+            new_tab: false
+            enabled: true
+            permission: null
+            order: 0
+            badge_text: null
+            badge_background: null
+            badge_color: null
+            badge_icon: null
+            children:
+              -
+                id: 8
+                type: link
+                scope: server
+                label: Console
+                url: /server/$id
+                icon: terminal
+                new_tab: false
+                enabled: true
+                permission: ''
+                order: 0
+                badge_text: null
+                badge_background: null
+                badge_color: null
+                badge_icon: null
+                children: {  }
+      properties:
+        links:
+          type: array
+          example:
+            -
+              id: 7
+              type: dropdown
+              scope: server
+              label: Overview
+              url: ''
+              icon: terminal
+              new_tab: false
+              enabled: true
+              permission: null
+              order: 0
+              badge_text: null
+              badge_background: null
+              badge_color: null
+              badge_icon: null
+              children:
+                -
+                  id: 8
+                  type: link
+                  scope: server
+                  label: Console
+                  url: /server/$id
+                  icon: terminal
+                  new_tab: false
+                  enabled: true
+                  permission: ''
+                  order: 0
+                  badge_text: null
+                  badge_background: null
+                  badge_color: null
+                  badge_icon: null
+                  children: {  }
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 7
+              type:
+                type: string
+                example: dropdown
+              scope:
+                type: string
+                example: server
+              label:
+                type: string
+                example: Overview
+              url:
+                type: string
+                example: ''
+              icon:
+                type: string
+                example: terminal
+              new_tab:
+                type: boolean
+                example: false
+              enabled:
+                type: boolean
+                example: true
+              permission:
+                type: string
+                example: null
+                nullable: true
+              order:
+                type: integer
+                example: 0
+              badge_text:
+                type: string
+                example: null
+                nullable: true
+              badge_background:
+                type: string
+                example: null
+                nullable: true
+              badge_color:
+                type: string
+                example: null
+                nullable: true
+              badge_icon:
+                type: string
+                example: null
+                nullable: true
+              children:
+                type: array
+                example:
+                  -
+                    id: 8
+                    type: link
+                    scope: server
+                    label: Console
+                    url: /server/$id
+                    icon: terminal
+                    new_tab: false
+                    enabled: true
+                    permission: ''
+                    order: 0
+                    badge_text: null
+                    badge_background: null
+                    badge_color: null
+                    badge_icon: null
+                    children: {  }
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 8
+                    type:
+                      type: string
+                      example: link
+                    scope:
+                      type: string
+                      example: server
+                    label:
+                      type: string
+                      example: Console
+                    url:
+                      type: string
+                      example: /server/$id
+                    icon:
+                      type: string
+                      example: terminal
+                    new_tab:
+                      type: boolean
+                      example: false
+                    enabled:
+                      type: boolean
+                      example: true
+                    permission:
+                      type: string
+                      example: ''
+                    order:
+                      type: integer
+                      example: 0
+                    badge_text:
+                      type: string
+                      example: null
+                      nullable: true
+                    badge_background:
+                      type: string
+                      example: null
+                      nullable: true
+                    badge_color:
+                      type: string
+                      example: null
+                      nullable: true
+                    badge_icon:
+                      type: string
+                      example: null
+                      nullable: true
+                    children:
+                      type: array
+                      example: {  }
+    AdminCreateANavigationLinkResponseBody:
+      type: object
+      example:
+        link:
+          id: 7
+          type: dropdown
+          scope: server
+          label: Overview
+          url: ''
+          icon: terminal
+          new_tab: false
+          enabled: true
+          permission: null
+          order: 0
+          badge_text: null
+          badge_background: null
+          badge_color: null
+          badge_icon: null
+          children:
+            -
+              id: 8
+              type: link
+              scope: server
+              label: Console
+              url: /server/$id
+              icon: terminal
+              new_tab: false
+              enabled: true
+              permission: ''
+              order: 0
+              badge_text: null
+              badge_background: null
+              badge_color: null
+              badge_icon: null
+              children: {  }
+      properties:
+        link:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 7
+            type:
+              type: string
+              example: dropdown
+            scope:
+              type: string
+              example: server
+            label:
+              type: string
+              example: Overview
+            url:
+              type: string
+              example: ''
+            icon:
+              type: string
+              example: terminal
+            new_tab:
+              type: boolean
+              example: false
+            enabled:
+              type: boolean
+              example: true
+            permission:
+              type: string
+              example: null
+              nullable: true
+            order:
+              type: integer
+              example: 0
+            badge_text:
+              type: string
+              example: null
+              nullable: true
+            badge_background:
+              type: string
+              example: null
+              nullable: true
+            badge_color:
+              type: string
+              example: null
+              nullable: true
+            badge_icon:
+              type: string
+              example: null
+              nullable: true
+            children:
+              type: array
+              example:
+                -
+                  id: 8
+                  type: link
+                  scope: server
+                  label: Console
+                  url: /server/$id
+                  icon: terminal
+                  new_tab: false
+                  enabled: true
+                  permission: ''
+                  order: 0
+                  badge_text: null
+                  badge_background: null
+                  badge_color: null
+                  badge_icon: null
+                  children: {  }
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 8
+                  type:
+                    type: string
+                    example: link
+                  scope:
+                    type: string
+                    example: server
+                  label:
+                    type: string
+                    example: Console
+                  url:
+                    type: string
+                    example: /server/$id
+                  icon:
+                    type: string
+                    example: terminal
+                  new_tab:
+                    type: boolean
+                    example: false
+                  enabled:
+                    type: boolean
+                    example: true
+                  permission:
+                    type: string
+                    example: ''
+                  order:
+                    type: integer
+                    example: 0
+                  badge_text:
+                    type: string
+                    example: null
+                    nullable: true
+                  badge_background:
+                    type: string
+                    example: null
+                    nullable: true
+                  badge_color:
+                    type: string
+                    example: null
+                    nullable: true
+                  badge_icon:
+                    type: string
+                    example: null
+                    nullable: true
+                  children:
+                    type: array
+                    example: {  }
+    AdminReorderNavigationLinksResponseBody:
+      type: object
+      example:
+        success: true
+      properties:
+        success:
+          type: boolean
+          example: true
+    AdminResetANavigationScopeResponseBody:
+      type: object
+      example:
+        links:
+          -
+            id: 7
+            type: dropdown
+            scope: server
+            label: Overview
+            url: ''
+            icon: terminal
+            new_tab: false
+            enabled: true
+            permission: null
+            order: 0
+            badge_text: null
+            badge_background: null
+            badge_color: null
+            badge_icon: null
+            children:
+              -
+                id: 8
+                type: link
+                scope: server
+                label: Console
+                url: /server/$id
+                icon: terminal
+                new_tab: false
+                enabled: true
+                permission: ''
+                order: 0
+                badge_text: null
+                badge_background: null
+                badge_color: null
+                badge_icon: null
+                children: {  }
+      properties:
+        links:
+          type: array
+          example:
+            -
+              id: 7
+              type: dropdown
+              scope: server
+              label: Overview
+              url: ''
+              icon: terminal
+              new_tab: false
+              enabled: true
+              permission: null
+              order: 0
+              badge_text: null
+              badge_background: null
+              badge_color: null
+              badge_icon: null
+              children:
+                -
+                  id: 8
+                  type: link
+                  scope: server
+                  label: Console
+                  url: /server/$id
+                  icon: terminal
+                  new_tab: false
+                  enabled: true
+                  permission: ''
+                  order: 0
+                  badge_text: null
+                  badge_background: null
+                  badge_color: null
+                  badge_icon: null
+                  children: {  }
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 7
+              type:
+                type: string
+                example: dropdown
+              scope:
+                type: string
+                example: server
+              label:
+                type: string
+                example: Overview
+              url:
+                type: string
+                example: ''
+              icon:
+                type: string
+                example: terminal
+              new_tab:
+                type: boolean
+                example: false
+              enabled:
+                type: boolean
+                example: true
+              permission:
+                type: string
+                example: null
+                nullable: true
+              order:
+                type: integer
+                example: 0
+              badge_text:
+                type: string
+                example: null
+                nullable: true
+              badge_background:
+                type: string
+                example: null
+                nullable: true
+              badge_color:
+                type: string
+                example: null
+                nullable: true
+              badge_icon:
+                type: string
+                example: null
+                nullable: true
+              children:
+                type: array
+                example:
+                  -
+                    id: 8
+                    type: link
+                    scope: server
+                    label: Console
+                    url: /server/$id
+                    icon: terminal
+                    new_tab: false
+                    enabled: true
+                    permission: ''
+                    order: 0
+                    badge_text: null
+                    badge_background: null
+                    badge_color: null
+                    badge_icon: null
+                    children: {  }
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 8
+                    type:
+                      type: string
+                      example: link
+                    scope:
+                      type: string
+                      example: server
+                    label:
+                      type: string
+                      example: Console
+                    url:
+                      type: string
+                      example: /server/$id
+                    icon:
+                      type: string
+                      example: terminal
+                    new_tab:
+                      type: boolean
+                      example: false
+                    enabled:
+                      type: boolean
+                      example: true
+                    permission:
+                      type: string
+                      example: ''
+                    order:
+                      type: integer
+                      example: 0
+                    badge_text:
+                      type: string
+                      example: null
+                      nullable: true
+                    badge_background:
+                      type: string
+                      example: null
+                      nullable: true
+                    badge_color:
+                      type: string
+                      example: null
+                      nullable: true
+                    badge_icon:
+                      type: string
+                      example: null
+                      nullable: true
+                    children:
+                      type: array
+                      example: {  }
+    AdminUpdateANavigationLinkResponseBody:
+      type: object
+      example:
+        link:
+          id: 7
+          type: dropdown
+          scope: server
+          label: Overview
+          url: ''
+          icon: terminal
+          new_tab: false
+          enabled: true
+          permission: null
+          order: 0
+          badge_text: null
+          badge_background: null
+          badge_color: null
+          badge_icon: null
+          children:
+            -
+              id: 8
+              type: link
+              scope: server
+              label: Console
+              url: /server/$id
+              icon: terminal
+              new_tab: false
+              enabled: true
+              permission: ''
+              order: 0
+              badge_text: null
+              badge_background: null
+              badge_color: null
+              badge_icon: null
+              children: {  }
+      properties:
+        link:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 7
+            type:
+              type: string
+              example: dropdown
+            scope:
+              type: string
+              example: server
+            label:
+              type: string
+              example: Overview
+            url:
+              type: string
+              example: ''
+            icon:
+              type: string
+              example: terminal
+            new_tab:
+              type: boolean
+              example: false
+            enabled:
+              type: boolean
+              example: true
+            permission:
+              type: string
+              example: null
+              nullable: true
+            order:
+              type: integer
+              example: 0
+            badge_text:
+              type: string
+              example: null
+              nullable: true
+            badge_background:
+              type: string
+              example: null
+              nullable: true
+            badge_color:
+              type: string
+              example: null
+              nullable: true
+            badge_icon:
+              type: string
+              example: null
+              nullable: true
+            children:
+              type: array
+              example:
+                -
+                  id: 8
+                  type: link
+                  scope: server
+                  label: Console
+                  url: /server/$id
+                  icon: terminal
+                  new_tab: false
+                  enabled: true
+                  permission: ''
+                  order: 0
+                  badge_text: null
+                  badge_background: null
+                  badge_color: null
+                  badge_icon: null
+                  children: {  }
+              items:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 8
+                  type:
+                    type: string
+                    example: link
+                  scope:
+                    type: string
+                    example: server
+                  label:
+                    type: string
+                    example: Console
+                  url:
+                    type: string
+                    example: /server/$id
+                  icon:
+                    type: string
+                    example: terminal
+                  new_tab:
+                    type: boolean
+                    example: false
+                  enabled:
+                    type: boolean
+                    example: true
+                  permission:
+                    type: string
+                    example: ''
+                  order:
+                    type: integer
+                    example: 0
+                  badge_text:
+                    type: string
+                    example: null
+                    nullable: true
+                  badge_background:
+                    type: string
+                    example: null
+                    nullable: true
+                  badge_color:
+                    type: string
+                    example: null
+                    nullable: true
+                  badge_icon:
+                    type: string
+                    example: null
+                    nullable: true
+                  children:
+                    type: array
+                    example: {  }
+    AdminDeleteANavigationLinkResponseBody:
+      type: object
+      example:
+        success: true
+      properties:
+        success:
+          type: boolean
+          example: true
+    AdminListOAuthProvidersAdminResponseBody:
+      type: object
+      example:
+        data:
+          -
+            id: 1
+            name: Discord
+            provider_key: discord
+            provider_type: discord
+            icon: discord
+            button_colour: '#5865F2'
+            client_id: '123456789012345678'
+            client_secret: ''
+            has_client_secret: true
+            redirect_uri: 'https://panel.example.com/plasma/oauth/discord/callback'
+            enabled: true
+            order: 0
+      properties:
+        data:
+          type: array
+          example:
+            -
+              id: 1
+              name: Discord
+              provider_key: discord
+              provider_type: discord
+              icon: discord
+              button_colour: '#5865F2'
+              client_id: '123456789012345678'
+              client_secret: ''
+              has_client_secret: true
+              redirect_uri: 'https://panel.example.com/plasma/oauth/discord/callback'
+              enabled: true
+              order: 0
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: Discord
+              provider_key:
+                type: string
+                example: discord
+              provider_type:
+                type: string
+                example: discord
+              icon:
+                type: string
+                example: discord
+              button_colour:
+                type: string
+                example: '#5865F2'
+              client_id:
+                type: string
+                example: '123456789012345678'
+              client_secret:
+                type: string
+                example: ''
+              has_client_secret:
+                type: boolean
+                example: true
+              redirect_uri:
+                type: string
+                example: 'https://panel.example.com/plasma/oauth/discord/callback'
+              enabled:
+                type: boolean
+                example: true
+              order:
+                type: integer
+                example: 0
+    AdminAddAnOAuthProviderResponseBody:
+      type: object
+      example:
+        data:
+          id: 1
+          name: Discord
+          provider_key: discord
+          provider_type: discord
+          icon: discord
+          button_colour: '#5865F2'
+          client_id: '123456789012345678'
+          client_secret: ''
+          has_client_secret: true
+          redirect_uri: 'https://panel.example.com/plasma/oauth/discord/callback'
+          enabled: true
+          order: 0
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: Discord
+            provider_key:
+              type: string
+              example: discord
+            provider_type:
+              type: string
+              example: discord
+            icon:
+              type: string
+              example: discord
+            button_colour:
+              type: string
+              example: '#5865F2'
+            client_id:
+              type: string
+              example: '123456789012345678'
+            client_secret:
+              type: string
+              example: ''
+            has_client_secret:
+              type: boolean
+              example: true
+            redirect_uri:
+              type: string
+              example: 'https://panel.example.com/plasma/oauth/discord/callback'
+            enabled:
+              type: boolean
+              example: true
+            order:
+              type: integer
+              example: 0
+    AdminReorderOAuthProvidersResponseBody:
+      type: object
+      example:
+        data:
+          -
+            id: 1
+            name: Discord
+            provider_key: discord
+            provider_type: discord
+            icon: discord
+            button_colour: '#5865F2'
+            client_id: '123456789012345678'
+            client_secret: ''
+            has_client_secret: true
+            redirect_uri: 'https://panel.example.com/plasma/oauth/discord/callback'
+            enabled: true
+            order: 0
+      properties:
+        data:
+          type: array
+          example:
+            -
+              id: 1
+              name: Discord
+              provider_key: discord
+              provider_type: discord
+              icon: discord
+              button_colour: '#5865F2'
+              client_id: '123456789012345678'
+              client_secret: ''
+              has_client_secret: true
+              redirect_uri: 'https://panel.example.com/plasma/oauth/discord/callback'
+              enabled: true
+              order: 0
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+              name:
+                type: string
+                example: Discord
+              provider_key:
+                type: string
+                example: discord
+              provider_type:
+                type: string
+                example: discord
+              icon:
+                type: string
+                example: discord
+              button_colour:
+                type: string
+                example: '#5865F2'
+              client_id:
+                type: string
+                example: '123456789012345678'
+              client_secret:
+                type: string
+                example: ''
+              has_client_secret:
+                type: boolean
+                example: true
+              redirect_uri:
+                type: string
+                example: 'https://panel.example.com/plasma/oauth/discord/callback'
+              enabled:
+                type: boolean
+                example: true
+              order:
+                type: integer
+                example: 0
+    AdminUpdateAnOAuthProviderResponseBody:
+      type: object
+      example:
+        data:
+          id: 1
+          name: Discord
+          provider_key: discord
+          provider_type: discord
+          icon: discord
+          button_colour: '#5865F2'
+          client_id: '123456789012345678'
+          client_secret: ''
+          has_client_secret: true
+          redirect_uri: 'https://panel.example.com/plasma/oauth/discord/callback'
+          enabled: true
+          order: 0
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: Discord
+            provider_key:
+              type: string
+              example: discord
+            provider_type:
+              type: string
+              example: discord
+            icon:
+              type: string
+              example: discord
+            button_colour:
+              type: string
+              example: '#5865F2'
+            client_id:
+              type: string
+              example: '123456789012345678'
+            client_secret:
+              type: string
+              example: ''
+            has_client_secret:
+              type: boolean
+              example: true
+            redirect_uri:
+              type: string
+              example: 'https://panel.example.com/plasma/oauth/discord/callback'
+            enabled:
+              type: boolean
+              example: true
+            order:
+              type: integer
+              example: 0
+    ClientShowOneOfMyFoldersIdPathParameter:
+      type: integer
+    ClientFileAServerInAFolderFolderIdPathParameter:
+      type: string
+    ClientTakeAServerOutOfAFolderFolderIdPathParameter:
+      type: string
+    ClientTakeAServerOutOfAFolderServerIdPathParameter:
+      type: string
+    ClientUnlinkOneOfMySignInAccountsIdPathParameter:
+      type: integer
+    AdminUpdateAnAnnouncementIdPathParameter:
+      type: integer
+    AdminUploadAnEggCardImageEggIdPathParameter:
+      type: integer
+    AdminUpdateANavigationLinkIdPathParameter:
+      type: integer
+    AdminUpdateAnOAuthProviderOauthProviderIdPathParameter:
+      type: integer
+security:
+  -
+    default: {  }
+paths:
+  /api/client/extensions/plasma-theme/links:
+    get:
+      summary: 'List navigation links'
+      operationId: clientListNavigationLinks
+      description: 'Enabled entries only, as a two-level tree.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientListNavigationLinksResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+  /api/client/extensions/plasma-theme/egg-images:
+    get:
+      summary: 'Map egg UUIDs to card images'
+      operationId: clientMapEggUUIDsToCardImages
+      description: ''
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMapEggUUIDsToCardImagesResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+  /api/client/extensions/plasma-theme/servers:
+    get:
+      summary: 'List servers for the switcher'
+      operationId: clientListServersForTheSwitcher
+      description: 'Servers the user owns or is a subuser of, with their power state (null when unknown). Cached 15 s per user.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientListServersForTheSwitcherResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+  /api/client/extensions/plasma-theme/folders:
+    get:
+      summary: 'List my server folders'
+      operationId: clientListMyServerFolders
+      description: 'Own folders as a tree, plus the ids of every filed server.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientListMyServerFoldersResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    post:
+      summary: 'Create a folder'
+      operationId: clientCreateAFolder
+      description: 'At most 25 folders per user.'
+      parameters: {  }
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientCreateAFolderResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientCreateAFolderRequest'
+  '/api/client/extensions/plasma-theme/folders/{id}':
+    get:
+      summary: 'Show one of my folders'
+      operationId: clientShowOneOfMyFolders
+      description: ''
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientShowOneOfMyFoldersResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    put:
+      summary: 'Update a folder'
+      operationId: clientUpdateAFolder
+      description: 'Partial update; a folder cannot move into itself or its own subfolders.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientUpdateAFolderResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientUpdateAFolderRequest'
+    delete:
+      summary: 'Delete a folder'
+      operationId: clientDeleteAFolder
+      description: 'Subfolders are deleted with it; servers are only unfiled.'
+      parameters: {  }
+      responses:
+        204:
+          description: ''
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The resource ID.'
+        example: 1
+        required: true
+        schema:
+          $ref: '#/components/schemas/ClientShowOneOfMyFoldersIdPathParameter'
+  '/api/client/extensions/plasma-theme/folders/{folder_id}/servers':
+    post:
+      summary: 'File a server in a folder'
+      operationId: clientFileAServerInAFolder
+      description: "The server must be accessible to the user; it leaves the user's other folders."
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientFileAServerInAFolderResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientFileAServerInAFolderRequest'
+    parameters:
+      -
+        in: path
+        name: folder_id
+        description: 'The ID of the folder.'
+        example: architecto
+        required: true
+        schema:
+          $ref: '#/components/schemas/ClientFileAServerInAFolderFolderIdPathParameter'
+  '/api/client/extensions/plasma-theme/folders/{folder_id}/servers/{serverId}':
+    delete:
+      summary: 'Take a server out of a folder'
+      operationId: clientTakeAServerOutOfAFolder
+      description: ''
+      parameters: {  }
+      responses:
+        204:
+          description: ''
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    parameters:
+      -
+        in: path
+        name: folder_id
+        description: 'The ID of the folder.'
+        example: architecto
+        required: true
+        schema:
+          $ref: '#/components/schemas/ClientTakeAServerOutOfAFolderFolderIdPathParameter'
+      -
+        in: path
+        name: serverId
+        description: ''
+        example: '564'
+        required: true
+        schema:
+          $ref: '#/components/schemas/ClientTakeAServerOutOfAFolderServerIdPathParameter'
+  /api/client/extensions/plasma-theme/oauth/identities:
+    get:
+      summary: 'List my linked sign-in accounts'
+      operationId: clientListMyLinkedSignInAccounts
+      description: 'Own identities plus the enabled providers that can be linked.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientListMyLinkedSignInAccountsResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+  '/api/client/extensions/plasma-theme/oauth/identities/{id}':
+    delete:
+      summary: 'Unlink one of my sign-in accounts'
+      operationId: clientUnlinkOneOfMySignInAccounts
+      description: ''
+      parameters: {  }
+      responses:
+        204:
+          description: ''
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The resource ID.'
+        example: 1
+        required: true
+        schema:
+          $ref: '#/components/schemas/ClientUnlinkOneOfMySignInAccountsIdPathParameter'
+  /api/admin/extensions/plasma-theme/announcements:
+    get:
+      summary: 'List announcements'
+      operationId: adminListAnnouncements
+      description: 'Every announcement, ordered by `order` then newest first.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminListAnnouncementsResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    post:
+      summary: 'Create an announcement'
+      operationId: adminCreateAnAnnouncement
+      description: ''
+      parameters: {  }
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCreateAnAnnouncementResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateAnAnnouncementRequest'
+  /api/admin/extensions/plasma-theme/announcements/targets:
+    get:
+      summary: 'List announcement targets'
+      operationId: adminListAnnouncementTargets
+      description: 'Nodes and eggs an announcement can be limited to.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminListAnnouncementTargetsResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+  '/api/admin/extensions/plasma-theme/announcements/{id}':
+    put:
+      summary: 'Update an announcement'
+      operationId: adminUpdateAnAnnouncement
+      description: 'Partial update: omitted fields keep their value.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUpdateAnAnnouncementResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUpdateAnAnnouncementRequest'
+    delete:
+      summary: 'Delete an announcement'
+      operationId: adminDeleteAnAnnouncement
+      description: ''
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDeleteAnAnnouncementResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The resource ID.'
+        example: 1
+        required: true
+        schema:
+          $ref: '#/components/schemas/AdminUpdateAnAnnouncementIdPathParameter'
+  /api/admin/extensions/plasma-theme/egg-images:
+    get:
+      summary: 'List eggs with their card image'
+      operationId: adminListEggsWithTheirCardImage
+      description: ''
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminListEggsWithTheirCardImageResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+  '/api/admin/extensions/plasma-theme/egg-images/{egg_id}':
+    post:
+      summary: 'Upload an egg card image'
+      operationId: adminUploadAnEggCardImage
+      description: 'PNG, JPEG, GIF, WebP or AVIF (no SVG), at most 2048 KB and 10000 px per side. Replaces the previous image.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUploadAnEggCardImageResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminUploadAnEggCardImageRequest'
+    delete:
+      summary: 'Remove an egg card image'
+      operationId: adminRemoveAnEggCardImage
+      description: ''
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRemoveAnEggCardImageResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    parameters:
+      -
+        in: path
+        name: egg_id
+        description: 'The egg ID.'
+        example: 1
+        required: true
+        schema:
+          $ref: '#/components/schemas/AdminUploadAnEggCardImageEggIdPathParameter'
+  /api/admin/extensions/plasma-theme/links:
+    get:
+      summary: 'List navigation links (admin)'
+      operationId: adminListNavigationLinksAdmin
+      description: 'Every entry, including disabled ones.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminListNavigationLinksAdminResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    post:
+      summary: 'Create a navigation link'
+      operationId: adminCreateANavigationLink
+      description: 'With `parent_id` the entry becomes a link inside that dropdown. A badge for a page that already has one updates it.'
+      parameters: {  }
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCreateANavigationLinkResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateANavigationLinkRequest'
+  /api/admin/extensions/plasma-theme/links/reorder:
+    post:
+      summary: 'Reorder navigation links'
+      operationId: adminReorderNavigationLinks
+      description: 'Sets `order` to the position in `ids` for siblings under `parent_id` (null: top level).'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReorderNavigationLinksResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminReorderNavigationLinksRequest'
+  /api/admin/extensions/plasma-theme/links/reset:
+    post:
+      summary: 'Reset a navigation scope'
+      operationId: adminResetANavigationScope
+      description: 'Replaces the top-level links of the scope (badges are kept) with the defaults.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminResetANavigationScopeResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminResetANavigationScopeRequest'
+  '/api/admin/extensions/plasma-theme/links/{id}':
+    put:
+      summary: 'Update a navigation link'
+      operationId: adminUpdateANavigationLink
+      description: 'Partial update; an entry cannot be moved to another parent.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUpdateANavigationLinkResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUpdateANavigationLinkRequest'
+    delete:
+      summary: 'Delete a navigation link'
+      operationId: adminDeleteANavigationLink
+      description: 'Deleting a dropdown deletes its links.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDeleteANavigationLinkResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    parameters:
+      -
+        in: path
+        name: id
+        description: 'The resource ID.'
+        example: 1
+        required: true
+        schema:
+          $ref: '#/components/schemas/AdminUpdateANavigationLinkIdPathParameter'
+  /api/admin/extensions/plasma-theme/oauth:
+    get:
+      summary: 'List OAuth providers (admin)'
+      operationId: adminListOAuthProvidersAdmin
+      description: 'The client secret is never returned; `has_client_secret` tells whether one is stored. `redirect_uri` is the exact callback to register at the provider.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminListOAuthProvidersAdminResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    post:
+      summary: 'Add an OAuth provider'
+      operationId: adminAddAnOAuthProvider
+      description: 'One provider per type (discord, google).'
+      parameters: {  }
+      responses:
+        201:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminAddAnOAuthProviderResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+  /api/admin/extensions/plasma-theme/oauth/reorder:
+    post:
+      summary: 'Reorder OAuth providers'
+      operationId: adminReorderOAuthProviders
+      description: ''
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminReorderOAuthProvidersResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        422:
+          description: 'The submitted data is invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorEnvelope'
+      tags:
+        - Plasma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminReorderOAuthProvidersRequest'
+  '/api/admin/extensions/plasma-theme/oauth/{oauthProvider_id}':
+    put:
+      summary: 'Update an OAuth provider'
+      operationId: adminUpdateAnOAuthProvider
+      description: 'An empty or missing client_secret keeps the stored secret; a new value replaces (rotates) it.'
+      parameters: {  }
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUpdateAnOAuthProviderResponseBody'
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    delete:
+      summary: 'Delete an OAuth provider'
+      operationId: adminDeleteAnOAuthProvider
+      description: 'Linked identities are deleted with it.'
+      parameters: {  }
+      responses:
+        204:
+          description: ''
+        401:
+          description: 'Authentication credentials were missing or invalid.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        404:
+          description: 'The requested resource could not be found.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+      tags:
+        - Plasma
+    parameters:
+      -
+        in: path
+        name: oauthProvider_id
+        description: 'The ID of the oauthProvider.'
+        example: 16
+        required: true
+        schema:
+          $ref: '#/components/schemas/AdminUpdateAnOAuthProviderOauthProviderIdPathParameter'

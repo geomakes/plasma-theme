@@ -1,0 +1,17 @@
+# Build context for the QA Docker images (repo root). Keep it small: both the Panel and the
+# theme build inside the images, so local node_modules / vendors / build outputs are not sent.
+node_modules
+.panel
+.git
+.github
+coverage
+reports
+e2e/.auth
+e2e/artifacts
+test-results
+.stryker-tmp
+infra/.data
+infra/volumes
+*.pteroext
+dist
+reference-project

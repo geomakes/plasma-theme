@@ -1,0 +1,547 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "plasma-theme",
+    "type": "theme",
+    "name": "Plasma",
+    "version": "1.0.0",
+    "requires": {
+        "panel": "^2.0.0-dev",
+        "sdk": ">=2.0.0 <3.0",
+        "php": ">=8.4 <8.6"
+    },
+    "description": "Plasma: an original Material-inspired theme for Pterodactyl Panel 2.0.",
+    "author": "Plasma",
+    "icon": "palette",
+    "provider": "Plasma\\PlasmaProvider",
+    "autoload": {
+        "Plasma\\": "app"
+    },
+    "routes": {
+        "root": [
+            "plasma"
+        ]
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "screens": [
+            {
+                "id": "dashboard",
+                "area": "server",
+                "path": "dashboard"
+            },
+            {
+                "id": "account-security",
+                "area": "account",
+                "path": "security",
+                "nav": {
+                    "label": "Security",
+                    "icon": "shield-check",
+                    "order": 1
+                }
+            },
+            {
+                "id": "account-oauth",
+                "area": "account",
+                "path": "oauth",
+                "nav": {
+                    "label": "OAuth",
+                    "icon": "link-2",
+                    "order": 2
+                }
+            },
+            {
+                "id": "theme-editor",
+                "area": "admin",
+                "path": "plasma",
+                "nav": {
+                    "label": "Theme Editor",
+                    "icon": "palette"
+                }
+            }
+        ]
+    },
+    "theme": {
+        "extends": "classic",
+        "stylesheet": "dist/theme.css",
+        "schemes": [
+            "dark",
+            "light"
+        ],
+        "settings": {
+            "dark_primary": {
+                "type": "color",
+                "label": "Primary",
+                "tab": "Dark Mode",
+                "default": "#dc2626",
+                "token": "--plasma-dark-primary"
+            },
+            "dark_secondary": {
+                "type": "color",
+                "label": "Secondary",
+                "tab": "Dark Mode",
+                "default": "#7dd3fc",
+                "token": "--plasma-dark-secondary"
+            },
+            "dark_neutral": {
+                "type": "color",
+                "label": "Neutral",
+                "tab": "Dark Mode",
+                "default": "#262b31",
+                "token": "--plasma-dark-neutral"
+            },
+            "dark_base": {
+                "type": "color",
+                "label": "Base Text",
+                "tab": "Dark Mode",
+                "default": "#f3f4f6",
+                "token": "--plasma-dark-base"
+            },
+            "dark_muted": {
+                "type": "color",
+                "label": "Muted Text",
+                "tab": "Dark Mode",
+                "default": "#9ca3af",
+                "token": "--plasma-dark-muted"
+            },
+            "dark_inverted": {
+                "type": "color",
+                "label": "Inverted",
+                "tab": "Dark Mode",
+                "default": "#ffffff",
+                "token": "--plasma-dark-inverted"
+            },
+            "dark_background": {
+                "type": "color",
+                "label": "Background",
+                "tab": "Dark Mode",
+                "default": "#0b0d10",
+                "token": "--plasma-dark-background"
+            },
+            "dark_background_secondary": {
+                "type": "color",
+                "label": "Background Alt",
+                "tab": "Dark Mode",
+                "default": "#14171c",
+                "token": "--plasma-dark-background-secondary"
+            },
+            "light_primary": {
+                "type": "color",
+                "label": "Primary",
+                "tab": "Light Mode",
+                "default": "#b31919",
+                "token": "--plasma-light-primary"
+            },
+            "light_secondary": {
+                "type": "color",
+                "label": "Secondary",
+                "tab": "Light Mode",
+                "default": "#04628a",
+                "token": "--plasma-light-secondary"
+            },
+            "light_neutral": {
+                "type": "color",
+                "label": "Neutral",
+                "tab": "Light Mode",
+                "default": "#dfe2e7",
+                "token": "--plasma-light-neutral"
+            },
+            "light_base": {
+                "type": "color",
+                "label": "Base Text",
+                "tab": "Light Mode",
+                "default": "#14171c",
+                "token": "--plasma-light-base"
+            },
+            "light_muted": {
+                "type": "color",
+                "label": "Muted Text",
+                "tab": "Light Mode",
+                "default": "#565c67",
+                "token": "--plasma-light-muted"
+            },
+            "light_inverted": {
+                "type": "color",
+                "label": "Inverted",
+                "tab": "Light Mode",
+                "default": "#ffffff",
+                "token": "--plasma-light-inverted"
+            },
+            "light_background": {
+                "type": "color",
+                "label": "Background",
+                "tab": "Light Mode",
+                "default": "#f5f6f8",
+                "token": "--plasma-light-background"
+            },
+            "light_background_secondary": {
+                "type": "color",
+                "label": "Background Alt",
+                "tab": "Light Mode",
+                "default": "#ffffff",
+                "token": "--plasma-light-background-secondary"
+            },
+            "border_radius": {
+                "type": "number",
+                "label": "Border Radius",
+                "tab": "Appearance",
+                "default": 12,
+                "min": 0,
+                "max": 24,
+                "step": 1,
+                "unit": "px",
+                "token": "--radius"
+            },
+            "font_family": {
+                "type": "select",
+                "label": "Font Family",
+                "tab": "Appearance",
+                "options": {
+                    "onest": "Onest",
+                    "inter": "Inter",
+                    "roboto": "Roboto",
+                    "open-sans": "Open Sans",
+                    "lato": "Lato",
+                    "montserrat": "Montserrat",
+                    "poppins": "Poppins",
+                    "source-sans": "Source Sans",
+                    "nunito": "Nunito",
+                    "raleway": "Raleway",
+                    "ubuntu": "Ubuntu",
+                    "dm-sans": "DM Sans",
+                    "plus-jakarta-sans": "Plus Jakarta Sans",
+                    "geist": "Geist"
+                },
+                "default": "plus-jakarta-sans",
+                "attribute": "data-plasma-font"
+            },
+            "logo_dark": {
+                "type": "image",
+                "label": "Dark Mode Logo",
+                "help": "Recommended size: 200x50px.",
+                "tab": "Logos",
+                "token": "--brand-logo"
+            },
+            "logo_light": {
+                "type": "image",
+                "label": "Light Mode Logo",
+                "help": "Shown in light mode. Leave empty to use the dark mode logo.",
+                "tab": "Logos"
+            },
+            "favicon": {
+                "type": "image",
+                "label": "Favicon",
+                "help": "The small icon on the browser tab. Leave empty to use your logo.",
+                "tab": "Logos"
+            },
+            "server_card": {
+                "type": "select",
+                "label": "Server Card",
+                "tab": "Components",
+                "options": {
+                    "default": "Default",
+                    "compact": "Compact",
+                    "minimal": "Minimal",
+                    "detailed": "Detailed"
+                },
+                "default": "default",
+                "attribute": "data-plasma-server-card"
+            },
+            "power_dock": {
+                "type": "select",
+                "label": "Power Controls",
+                "tab": "Components",
+                "options": {
+                    "sidebar": "Sidebar",
+                    "dock": "Floating dock",
+                    "dock_labels": "Floating dock, icons and text",
+                    "topbar": "Top bar"
+                },
+                "default": "sidebar",
+                "attribute": "data-plasma-power-dock"
+            },
+            "stat_card": {
+                "type": "select",
+                "label": "Stat Card",
+                "tab": "Components",
+                "options": {
+                    "default": "Default",
+                    "centered": "Centered",
+                    "minimal": "Minimal",
+                    "gradient": "Gradient",
+                    "split": "Split"
+                },
+                "default": "default",
+                "attribute": "data-plasma-stat-card"
+            },
+            "sidebar_item_style": {
+                "type": "select",
+                "label": "Sidebar Item",
+                "tab": "Components",
+                "options": {
+                    "default": "Default",
+                    "solid": "Solid",
+                    "gradient": "Gradient",
+                    "gradient_no_border": "Gradient without border",
+                    "normal_pills": "Normal pills"
+                },
+                "default": "default",
+                "attribute": "data-plasma-sidebar-item"
+            },
+            "login_page": {
+                "type": "select",
+                "label": "Login Page",
+                "tab": "Login",
+                "options": {
+                    "centered": "Centered",
+                    "minimal": "Minimal",
+                    "split_left": "Split",
+                    "split_card": "Split card"
+                },
+                "default": "split_left",
+                "attribute": "data-plasma-login"
+            },
+            "login_panel_bg_type": {
+                "type": "select",
+                "label": "Login Panel Background",
+                "tab": "Login",
+                "options": {
+                    "image": "Image",
+                    "gradient": "Gradient"
+                },
+                "default": "image",
+                "attribute": "data-plasma-login-panel"
+            },
+            "login_panel_bg_image": {
+                "type": "image",
+                "label": "Login Panel Image",
+                "tab": "Login",
+                "token": "--plasma-login-panel-image"
+            },
+            "login_panel_gradient_start": {
+                "type": "color",
+                "label": "Gradient Start",
+                "tab": "Login",
+                "default": "#dc2626",
+                "token": "--plasma-login-gradient-start"
+            },
+            "login_panel_gradient_end": {
+                "type": "color",
+                "label": "Gradient End",
+                "tab": "Login",
+                "default": "#0b0d10",
+                "token": "--plasma-login-gradient-end"
+            },
+            "shell_style": {
+                "type": "select",
+                "label": "Panel Shell Style",
+                "tab": "Layout",
+                "options": {
+                    "sidebar": "Sidebar (Default)",
+                    "topbar": "Top Navbar",
+                    "rail": "Floating Rail",
+                    "dock": "Bottom Dock"
+                },
+                "default": "sidebar",
+                "attribute": "data-plasma-shell"
+            },
+            "dashboard_grid": {
+                "type": "select",
+                "label": "Server Card Grid",
+                "tab": "Layout",
+                "options": {
+                    "stacked": "Stacked",
+                    "two": "2 Columns",
+                    "three": "3 Columns"
+                },
+                "default": "two",
+                "attribute": "data-plasma-grid"
+            },
+            "quick_actions_order": {
+                "type": "text",
+                "label": "Quick Actions Order",
+                "tab": "Layout",
+                "default": "support,billing,deploy,community",
+                "maxLength": 200
+            },
+            "live_usage_position": {
+                "type": "select",
+                "label": "Live Usage Card Position",
+                "tab": "Layout",
+                "options": {
+                    "right": "Right (Default)",
+                    "below": "Below Console",
+                    "above": "Above Console",
+                    "terminal": "Terminal Only"
+                },
+                "default": "right",
+                "attribute": "data-plasma-live-usage"
+            },
+            "live_usage_graphs": {
+                "type": "text",
+                "label": "Live Usage Graphs",
+                "tab": "Layout",
+                "default": "cpu,memory,network",
+                "maxLength": 200
+            },
+            "stat_tiles": {
+                "type": "toggle",
+                "label": "5-Tile Stat Row",
+                "tab": "Layout",
+                "default": true,
+                "attribute": "data-plasma-stat-tiles"
+            },
+            "console_font_size": {
+                "type": "number",
+                "label": "Console Font Size",
+                "tab": "Layout",
+                "default": 13,
+                "min": 10,
+                "max": 20,
+                "step": 1,
+                "unit": "px",
+                "token": "--plasma-console-font-size"
+            },
+            "auth_background_image": {
+                "type": "image",
+                "label": "Auth Pages Background",
+                "tab": "Layout",
+                "token": "--plasma-auth-background"
+            },
+            "auth_overlay_darkness": {
+                "type": "number",
+                "label": "Auth Overlay Darkness",
+                "tab": "Layout",
+                "default": 55,
+                "min": 0,
+                "max": 90,
+                "step": 1,
+                "unit": "%",
+                "token": "--plasma-auth-overlay"
+            },
+            "home_background_image": {
+                "type": "image",
+                "label": "Home Page Background",
+                "tab": "Layout",
+                "token": "--plasma-home-background"
+            },
+            "home_overlay_darkness": {
+                "type": "number",
+                "label": "Home Overlay Darkness",
+                "tab": "Layout",
+                "default": 35,
+                "min": 0,
+                "max": 90,
+                "step": 1,
+                "unit": "%",
+                "token": "--plasma-home-overlay"
+            },
+            "server_page_background": {
+                "type": "select",
+                "label": "Server Page Background",
+                "tab": "Layout",
+                "options": {
+                    "solid": "Solid Surface",
+                    "egg": "Egg Banner Image"
+                },
+                "default": "solid",
+                "attribute": "data-plasma-server-bg"
+            },
+            "console_prompt": {
+                "type": "text",
+                "label": "Console Prompt",
+                "tab": "System",
+                "default": "plasma@console~",
+                "maxLength": 80
+            },
+            "console_prelude": {
+                "type": "text",
+                "label": "Command Prelude",
+                "tab": "System",
+                "default": "say Welcome to Plasma Network",
+                "maxLength": 200
+            },
+            "console_prelude_color": {
+                "type": "color",
+                "label": "Prelude Color",
+                "tab": "System",
+                "default": "#fbbf24",
+                "token": "--plasma-console-prelude"
+            },
+            "ignored_backup_paths": {
+                "type": "text",
+                "label": "Always Ignored Backup Paths",
+                "tab": "System",
+                "default": "node_modules\ncache\nlogs/latest.log",
+                "maxLength": 2000
+            },
+            "global_keybinds": {
+                "type": "toggle",
+                "label": "Enable Global Keybinds",
+                "tab": "System",
+                "default": true,
+                "attribute": "data-plasma-keybinds"
+            },
+            "allow_startup_command": {
+                "type": "toggle",
+                "label": "Allow Editing Startup Command",
+                "tab": "System",
+                "default": true
+            },
+            "allow_startup_variables": {
+                "type": "toggle",
+                "label": "Allow Editing Startup Variables",
+                "tab": "System",
+                "default": true
+            },
+            "allow_docker_image": {
+                "type": "toggle",
+                "label": "Allow Changing Docker Image",
+                "tab": "System",
+                "default": true
+            },
+            "file_manager": {
+                "type": "select",
+                "label": "File Manager",
+                "tab": "System",
+                "options": {
+                    "codemirror": "Default (CodeMirror)",
+                    "monaco": "Monaco Editor"
+                },
+                "default": "codemirror"
+            },
+            "sftp_host_overrides": {
+                "type": "text",
+                "label": "SFTP Host Overrides",
+                "tab": "System",
+                "default": "",
+                "maxLength": 500
+            },
+            "language_switcher": {
+                "type": "toggle",
+                "label": "Enable User Language Switcher",
+                "tab": "System",
+                "default": false
+            },
+            "seo_indexing": {
+                "type": "toggle",
+                "label": "Search Engine Indexing",
+                "tab": "Integrations",
+                "default": true
+            },
+            "seo_meta_title": {
+                "type": "text",
+                "label": "Meta Title",
+                "tab": "Integrations",
+                "default": "",
+                "maxLength": 120
+            },
+            "seo_meta_description": {
+                "type": "text",
+                "label": "Meta Description",
+                "tab": "Integrations",
+                "default": "",
+                "maxLength": 300
+            }
+        }
+    }
+}

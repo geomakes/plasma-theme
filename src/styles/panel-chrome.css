@@ -1,0 +1,85 @@
+/*
+ * Panel-owned chrome fixes reachable only from CSS (owner: layout-fixes):
+ * 1. the server connection banner rendered by Panel's WebsocketHandler, and
+ * 2. the classic PageFooter pinned to the bottom of the main scroll viewport.
+ *
+ * Both hooks are DOM positions rather than Panel classes we own: the Panel source and markup stay
+ * untouched, and every selector is scoped to `.plasma-shell` (and, for the banner, to the server
+ * area) so it can never reach the Panel's other alerts or the theme's own page roots.
+ */
+
+/* ---- Server connection banner ----------------------------------------------------------------
+ * While the server websocket reconnects, Panel's WebsocketHandler renders
+ * `div.bg-destructive.py-2` as a direct child of our ServerLayout wrapper (`div.contents`,
+ * display: contents) inside the server area's <main>. It is Panel-owned chrome, so the only hook
+ * is that exact position: `[data-plasma-area='server'] main > .contents > .bg-destructive.py-2`.
+ *
+ * The Panel block is square and solid red. Plasma's buttons use the 8px --radius-sm and its error
+ * banners are tonal (error-tinted surface, hairline error outline, error text), so the banner
+ * adopts that language while keeping its own padding and alignment with the page content width.
+ */
+[data-plasma-area='server'] main > .contents > .bg-destructive.py-2 {
+    padding-inline: var(--spacing-md);
+    border: 1px solid color-mix(in oklab, var(--destructive) 35%, transparent);
+    border-radius: var(--radius-sm);
+    background-color: color-mix(in oklab, var(--destructive) 12%, var(--background));
+    /* Slightly deeper than --destructive so the 14px copy keeps AA contrast on the tinted surface. */
+    color: color-mix(in oklab, var(--destructive) 90%, black);
+}
+
+/* The Panel's white-on-red foreground class is replaced by the tone's text colour. */
+[data-plasma-area='server'] main > .contents > .bg-destructive.py-2 > div {
+    color: inherit;
+}
+
+[data-plasma-area='server'] main > .contents > .bg-destructive.py-2 p {
+    min-width: 0;
+    margin-inline-start: var(--spacing-sm);
+    color: inherit;
+    font-family: var(--font-body);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Keep the Panel spinner legible on the tinted surface instead of its muted grey on red. */
+[data-plasma-area='server'] main > .contents > .bg-destructive.py-2 [data-ui='spinner'] {
+    flex: none;
+    border-color: color-mix(in oklab, currentColor 25%, transparent);
+    border-top-color: currentColor;
+}
+
+.dark [data-plasma-area='server'] main > .contents > .bg-destructive.py-2 {
+    border-color: color-mix(in oklab, var(--destructive) 45%, transparent);
+    background-color: color-mix(in oklab, var(--destructive) 14%, var(--background));
+    color: var(--color-dark-primary-text);
+}
+
+/* ---- Classic PageFooter pinned to the bottom of <main> ----------------------------------------
+ * The Panel's PageContentBlock renders a plain wrapper <div> as the only child of <main>, containing
+ * the content container and the PageFooter. The footer is our replacement (src/shell/PageFooter.tsx)
+ * and carries the stable `plasma-footer-wrap` hook. On short pages main has spare room but the
+ * wrapper is a block, so the footer floats right under the content.
+ *
+ * Make only the wrapper that directly owns the Plasma footer a growing flex column, and push that
+ * footer to its bottom with margin-top: auto. `:has(> .plasma-footer-wrap)` matches:
+ *   - dashboard and admin classic pages: `main > div > [content, .plasma-footer-wrap]`;
+ *   - classic Panel screens inside the server area: `main > .contents > div > [content, .plasma-footer-wrap]`
+ *     (the `.contents` wrapper is display: contents, so the page root is laid out by main).
+ * It does not match the account area (AccountFooter, already mt-auto), our server page roots
+ * (ServerPageFooter, mt-auto + flex-1), or the theme editor's own root. When content is taller than
+ * main the wrapper keeps its intrinsic height, so the footer follows the content as before.
+ */
+.plasma-shell main > div:has(> .plasma-footer-wrap),
+.plasma-shell main > .contents > div:has(> .plasma-footer-wrap) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    /* A minimum gap above the footer when the content is taller than the viewport (margin-top:
+       auto already separates it on short pages); the footer never overlaps the last row. */
+    row-gap: 1.5rem;
+}
+
+.plasma-shell main .plasma-footer-wrap {
+    margin-top: auto;
+    margin-bottom: 0;
+}

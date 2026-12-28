@@ -1,0 +1,28 @@
+meta {
+  name: login page (csrf)
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/auth/login
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: text/html
+}
+
+tests {
+  test("login page renders", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.include('name="csrf-token"');
+    expect(res.getBody()).to.include('data-theme="plasma-theme"');
+  });
+  test("stores the csrf token for the login post", function() {
+    const match = res.getBody().match(/name="csrf-token" content="([^"]+)"/);
+    expect(match).to.not.equal(null);
+    bru.setVar("csrfToken", match[1]);
+  });
+}

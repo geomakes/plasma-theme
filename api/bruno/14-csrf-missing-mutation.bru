@@ -1,0 +1,36 @@
+meta {
+  name: csrf missing mutation
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/api/admin/extensions/plasma-theme/announcements
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  Origin: {{baseUrl}}
+}
+
+body:json {
+  {
+    "enabled": true,
+    "variation": "split",
+    "placement": "above-content",
+    "type": "info",
+    "icon": "info",
+    "title": "must not be created",
+    "text": "csrf",
+    "is_permanent": true
+  }
+}
+
+tests {
+  test("mutation without CSRF token is rejected with 419", function() {
+    expect(res.getStatus()).to.equal(419);
+    expect(JSON.stringify(res.getBody())).to.include("CSRF token mismatch");
+  });
+}

@@ -1,0 +1,5 @@
+/*
+ * Settings area (Stitch "Plasma Server - Settings"): the screen is drawn with the Stitch utilities
+ * in the TSX and the tokens in styles/tokens.css; the tab panels keep a visible keyboard focus
+ * ring from styles/base.css and the danger card needs no rule of its own.
+ */

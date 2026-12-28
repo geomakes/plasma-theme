@@ -1,0 +1,54 @@
+/*
+ * Motion: state changes only. Menus and dialogs fade with a 98% to 100% scale;
+ * nothing animates on page load. Only opacity and transform animate.
+ */
+
+.plasma-enter {
+    animation: plasma-enter var(--plasma-dur-medium) var(--plasma-ease) both;
+}
+
+@keyframes plasma-enter {
+    from {
+        opacity: 0;
+        transform: scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.plasma-pressable {
+    transition: transform var(--plasma-dur-fast) var(--plasma-ease);
+}
+
+.plasma-pressable:active:not(:disabled) {
+    transform: scale(var(--plasma-press-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --plasma-dur-fast: 0.01ms;
+        --plasma-dur-medium: 0.01ms;
+        --plasma-dur-slow: 0.01ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .plasma-skeleton {
+        animation: none;
+        opacity: 0.8;
+    }
+
+    .plasma-pressable:active:not(:disabled),
+    .plasma-icon-button:active {
+        transform: none;
+    }
+}

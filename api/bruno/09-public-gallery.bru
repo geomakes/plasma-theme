@@ -1,0 +1,22 @@
+meta {
+  name: public gallery
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/plasma/gallery
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("public gallery is a JSON list", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(Array.isArray(res.getBody().data)).to.equal(true);
+  });
+}

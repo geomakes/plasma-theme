@@ -1,0 +1,306 @@
+/*
+ * User dashboard (Stitch "Plasma User Dashboard - Minimalist"): only the rules Tailwind cannot
+ * express inline — the list-mode card layout, drag feedback, folder menu touch sizing, the search
+ * cancel affordance and the folder/move dialog internals. Surface, type, spacing and state colours
+ * come from the Stitch utilities in ServerList.tsx / ServerCard.tsx / ServerGroup.tsx / FolderMenu.tsx
+ * and the tokens in styles/tokens.css.
+ */
+
+/* ---- List mode ------------------------------------------------------------------------------- */
+/*
+ * Grid is the Stitch two-column card layout. List mode keeps the same card but stacks it in one
+ * column; from xl the header + metrics sit left with the action footer as a trailing rail, so a
+ * list of many servers scans horizontally. Artwork stays out of list mode.
+ */
+.plasma-dashboard {
+    min-inline-size: 0;
+}
+
+.plasma-server-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* dashboard_grid theme setting: three columns or a stacked list (default is the Stitch two). */
+@media (min-width: 1024px) {
+    [data-plasma-grid='three'] .plasma-server-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    [data-plasma-grid='stacked'] .plasma-server-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.plasma-dashboard[data-plasma-view='list'] .plasma-server-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-md);
+}
+
+.plasma-dashboard[data-plasma-view='list'] .plasma-server-card-art {
+    display: none;
+}
+
+@media (min-width: 1280px) {
+    .plasma-dashboard[data-plasma-view='list'] .plasma-server-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: stretch;
+    }
+
+    .plasma-dashboard[data-plasma-view='list'] .plasma-server-card-main {
+        display: grid;
+        grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.65fr);
+        align-items: center;
+        column-gap: var(--spacing-lg);
+        padding-block: var(--spacing-lg);
+    }
+
+    .plasma-dashboard[data-plasma-view='list'] .plasma-server-card-footer {
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-sm) var(--spacing-lg);
+        border-block-start: 0;
+        border-inline-start: 1px solid var(--border);
+        background: transparent;
+    }
+}
+
+/* ---- Rows, slots and drag feedback ------------------------------------------------------------ */
+.plasma-server-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    min-inline-size: 0;
+}
+
+.plasma-server-row > .plasma-server-card {
+    flex: 1 1 auto;
+}
+
+.plasma-server-row[draggable='true'] {
+    cursor: grab;
+}
+
+.plasma-server-row[data-plasma-dragging='true'] {
+    opacity: 0.55;
+    cursor: grabbing;
+}
+
+.plasma-server-row[data-plasma-over='true'] > .plasma-server-card {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+.plasma-server-group[data-plasma-over='true'] {
+    outline: 2px dashed color-mix(in oklab, var(--primary) 65%, transparent);
+    outline-offset: 8px;
+}
+
+.plasma-server-group[data-plasma-over='true'] > .plasma-folder-head {
+    background-color: color-mix(in oklab, var(--primary) 8%, var(--card));
+}
+
+/* ---- Cards ----------------------------------------------------------------------------------- */
+.plasma-server-card-title-link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+}
+
+.plasma-server-card-title-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.plasma-dashboard input[type='search']::-webkit-search-cancel-button,
+.plasma-dashboard input[type='search']::-webkit-search-decoration {
+    display: none;
+    appearance: none;
+}
+
+/* ---- Folder and move dialogs ------------------------------------------------------------------ */
+.plasma-folder-form,
+.plasma-move-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-inline-size: 0;
+}
+
+.plasma-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
+.plasma-field-label {
+    margin: 0 0 2px;
+    padding: 0;
+    color: var(--foreground);
+    font-family: var(--font-label);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+}
+
+.plasma-field-help {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.plasma-field-error,
+.plasma-form-error {
+    margin: 0;
+    color: var(--destructive);
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.plasma-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.plasma-swatch {
+    inline-size: 28px;
+    block-size: 28px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16);
+    cursor: pointer;
+}
+
+.plasma-swatch[aria-pressed='true'] {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.plasma-swatch:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.plasma-colour-custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 8px;
+    color: var(--muted-foreground);
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.plasma-colour-custom input[type='color'] {
+    inline-size: 36px;
+    block-size: 28px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+}
+
+.plasma-move-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-block-size: min(50vh, 20rem);
+    overflow-y: auto;
+    min-inline-size: 0;
+}
+
+.plasma-move-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    inline-size: 100%;
+    min-block-size: 40px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: start;
+    cursor: pointer;
+}
+
+.plasma-move-option:hover {
+    background: var(--sidebar-accent);
+}
+
+.plasma-move-option[aria-pressed='true'] {
+    border-color: color-mix(in oklab, var(--primary) 38%, var(--border));
+    background: var(--sidebar-accent);
+}
+
+.plasma-move-name {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.plasma-move-current {
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: var(--text-label-sm);
+    line-height: 16px;
+}
+
+/* ---- Touch targets ---------------------------------------------------------------------------- */
+@media (pointer: coarse), (max-width: 639px) {
+    .plasma-dashboard .plasma-server-card-footer button,
+    .plasma-dashboard .plasma-folder-toggle,
+    .plasma-dashboard .plasma-folder-menu-btn,
+    .plasma-dashboard .plasma-folder-menu-item,
+    .plasma-dashboard [role='group'] > button {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+    }
+}
+
+/* ---- Server card style (`server_card`; `default` is the Stitch card, `detailed` adds its links) -- */
+html:is([data-plasma-server-card='compact'], [data-plasma-server-card='minimal'])
+    :is(.plasma-server-card-art, [data-plasma-server-description]) {
+    display: none;
+}
+
+html:is([data-plasma-server-card='compact'], [data-plasma-server-card='minimal']) .plasma-server-card-main {
+    gap: var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+}
+
+html:is([data-plasma-server-card='compact'], [data-plasma-server-card='minimal']) .plasma-server-card-footer {
+    padding: var(--spacing-xs) var(--spacing-lg);
+}
+
+html[data-plasma-server-card='compact'] [data-plasma-server-card-metrics] [data-plasma-metric-value] {
+    font-size: var(--text-mono-md);
+    line-height: var(--text-mono-md--line-height);
+}
+
+html[data-plasma-server-card='compact'] [data-plasma-metric-limit],
+html[data-plasma-server-card='minimal'] [data-plasma-server-card-metrics] {
+    display: none;
+}
+
+html[data-plasma-server-card='detailed'] [data-plasma-server-description] {
+    -webkit-line-clamp: unset;
+}

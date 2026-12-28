@@ -1,0 +1,77 @@
+name: Runtime QA
+
+# Post-merge verification against the real Panel stack. Browser, API, accessibility,
+# performance-smoke, and HTTP security tests run here, never on pull requests.
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: runtime-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+env:
+    NODE_VERSION: '22'
+    COMPOSE_FILE: 'infra/docker/compose.yaml'
+    QA_BASE_URL: 'http://127.0.0.1:8088'
+
+jobs:
+    runtime:
+        name: E2E · a11y · visual · API · security · performance (Docker)
+        runs-on: ubuntu-latest
+        timeout-minutes: 90
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+                  cache: npm
+            - name: Prepare the Panel SDK
+              run: bash scripts/fetch-panel.sh
+            - run: npm ci
+            - name: Start the Docker stack (MariaDB + Panel + nginx, http://127.0.0.1:8088)
+              run: |
+                  docker compose -f "$COMPOSE_FILE" up -d --build db php web
+                  for _ in $(seq 1 90); do
+                      if curl -fsS -o /dev/null "$QA_BASE_URL/auth/login"; then break; fi
+                      sleep 2
+                  done
+                  curl -fsS -o /dev/null "$QA_BASE_URL/auth/login"
+            - name: Drop the Docker build cache and unused images before the browser suite
+              run: |
+                  docker builder prune --all --force
+                  docker image prune --all --force
+            - name: Create the report folders (the containers run as root and would own them)
+              run: mkdir -p reports/api reports/perf reports/security
+            - name: Playwright — E2E, axe accessibility, visual regression, browser security (container)
+              run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm e2e npx playwright test
+            - name: HTTP security probes
+              run: node security/probes.mjs
+            - name: Reset the rate-limit cache before the aggressive probes
+              run: docker compose -f "$COMPOSE_FILE" exec -T php php artisan cache:clear
+            - name: Aggressive security probes (authz matrix, stored XSS, OAuth, uploads, per-account lockout)
+              run: node security/aggressive-probes.mjs
+            - name: Reset the rate-limit cache after the lockout probe
+              run: docker compose -f "$COMPOSE_FILE" exec -T php php artisan cache:clear
+            - name: Bruno API collection
+              run: |
+                  cd api/bruno
+                  npx --yes --package=@usebruno/cli@4.4.0 bru run -r --env qa --env-var baseUrl="$QA_BASE_URL" --reporter-junit ../../reports/api/bruno-junit.xml
+            - name: k6 — unauthenticated smoke
+              run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm k6 run /work/perf/k6-smoke.js
+            - name: k6 — authenticated theme API
+              run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm k6 run /work/perf/k6-api.js
+            - name: Upload runtime reports
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: runtime-reports
+                  path: |
+                      reports/
+                      e2e/visual.spec.ts-snapshots/
+                  retention-days: 14

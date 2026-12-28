@@ -1,0 +1,1 @@
+export { registerAdminColumns } from './AdminColumns';

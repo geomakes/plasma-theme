@@ -1,0 +1,125 @@
+name: CI
+
+# Pull-request gate: static checks, unit tests, and the PHP backend suite.
+# A push to main repeats these checks. Runtime and weekly checks live in runtime.yml and
+# weekly.yml so pull requests stay fast.
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+env:
+    NODE_VERSION: '22'
+    COMPOSE_FILE: 'infra/docker/compose.yaml'
+
+jobs:
+    # ---------------------------------------------------------------------------------------------
+    static:
+        name: Static analysis & contract checks
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+                  cache: npm
+            - name: Prepare the Panel SDK
+              run: bash scripts/fetch-panel.sh
+            - run: npm ci
+            - name: TypeScript (theme + e2e)
+              run: npm run typecheck && npm run typecheck:e2e
+            - name: Lint (oxlint)
+              run: npm run lint
+            - name: Build
+              run: npm run build
+            - name: Manifest / artefact contract (integration, incl. dist fonts)
+              run: npm run test:integration
+            - name: Syntax check the QA scripts
+              run: |
+                  node --check security/probes.mjs
+                  node --check security/aggressive-probes.mjs
+                  node --check perf/smoke.mjs
+                  node --check perf/k6-smoke.js
+                  node --check perf/k6-api.js
+                  node --check infra/scripts/panel-session.mjs
+            - name: Workflow lint (actionlint)
+              run: |
+                  docker run --rm -u 0:0 -v "$PWD":/repo -w /repo rhysd/actionlint:latest \
+                      .github/workflows/ci.yml .github/workflows/release.yml \
+                      .github/workflows/runtime.yml .github/workflows/weekly.yml
+            - name: Dependency audit — production (gate)
+              run: npm audit --omit=dev --audit-level=high
+            - name: Dependency audit — full tree (report; dev-only advisories are documented)
+              run: npm audit
+              continue-on-error: true
+            - name: Formatting (oxfmt)
+              run: npm run format:check
+
+    # ---------------------------------------------------------------------------------------------
+    unit:
+        name: Unit tests · coverage gates
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+                  cache: npm
+            - name: Prepare the Panel SDK
+              run: bash scripts/fetch-panel.sh
+            - run: npm ci
+            - name: Vitest + coverage thresholds + JUnit
+              run: npm run test:ci
+            - name: Upload coverage and reports
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: unit-reports
+                  path: |
+                      coverage/
+                      reports/junit/
+                  retention-days: 14
+
+    # ---------------------------------------------------------------------------------------------
+    php:
+        name: PHP backend · Pest · PHPStan · Pint · coverage (Docker)
+        runs-on: ubuntu-latest
+        timeout-minutes: 35
+        steps:
+            - uses: actions/checkout@v7
+            - name: Build the Panel QA image (pinned Panel + theme + patches + dev tools)
+              run: docker compose -f "$COMPOSE_FILE" build php-qa
+            - name: Drop the Docker build cache
+              run: docker builder prune --all --force
+            - name: Start MariaDB
+              run: docker compose -f "$COMPOSE_FILE" up -d --wait db
+            - name: Pest + PHPStan + Pint
+              run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm php-qa all
+            - name: Pest coverage (pcov → Clover XML)
+              run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm php-qa coverage
+            - name: composer audit — production (report; the advisories come from the Panel's own lockfile)
+              run: |
+                  mkdir -p reports/php
+                  docker compose -f "$COMPOSE_FILE" --profile tools run --rm --entrypoint sh php-qa \
+                      -c 'composer audit --no-dev --no-interaction --format=json > /theme/reports/php/composer-audit-prod.json 2>/dev/null || true'
+                  docker compose -f "$COMPOSE_FILE" --profile tools run --rm --entrypoint sh php-qa \
+                      -c 'composer audit --no-interaction --format=json > /theme/reports/php/composer-audit.json 2>/dev/null || true'
+            - name: Upload PHP reports
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: php-reports
+                  path: |
+                      reports/php/
+                  retention-days: 14

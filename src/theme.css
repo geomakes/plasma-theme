@@ -1,0 +1,40 @@
+/*
+ * Plasma's stylesheet: the panel stylesheet with every class the panel uses, then the Plasma token
+ * engine, then each area's own rules. Plain Tailwind with no prefix; own classes, variables and
+ * attributes use the `plasma` prefix. CSS is only ever imported here, never from TypeScript.
+ */
+@import '@pterodactyl/sdk/theme-entry.css';
+
+/* Engine: fonts, tokens, base rules, glass, motion. */
+@import './styles/fonts.css';
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/glass.css';
+@import './styles/motion.css';
+@import './styles/stitch-motion.css';
+
+/* Areas. */
+@import './shell/shell.css';
+@import './auth/auth.css';
+@import './dashboard/dashboard.css';
+@import './overview/overview.css';
+@import './billing/billing.css';
+@import './console/console.css';
+@import './power/power.css';
+@import './files/files.css';
+@import './files/monaco-editor.css';
+@import './startup/startup.css';
+@import './settings/settings.css';
+@import './schedules/schedules.css';
+@import './network/network.css';
+@import './activity/activity.css';
+@import './account/account.css';
+@import './databases/databases.css';
+@import './backups/backups.css';
+@import './users/users.css';
+@import './editor/editor.css';
+@import './editor/v2/editor-v2.css';
+@import './editor/v2/intro-splash.css';
+@import './styles/panel-chrome.css';
+@import './styles/admin.css';
+@import './styles/notices.css';

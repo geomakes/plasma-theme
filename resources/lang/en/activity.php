@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Activity log',
+    'subtitle' => 'Chronological history of power, file and configuration actions.',
+    'loading' => 'Loading activity',
+    'load_error' => 'We could not load the activity log.',
+    'retry' => 'Try again',
+    'timeline_label' => 'Recent events',
+    'filter_event' => 'Filter by event',
+    'filter_user' => 'Filter by user',
+    'all_events' => 'All events',
+    'all_users' => 'All users',
+    'clear_filters' => 'Clear filters',
+    'empty_title' => 'No activity yet',
+    'empty_description_account' => 'Actions taken on your account will appear here.',
+    'empty_description_server' => 'Actions taken on this server will appear here.',
+    'empty_description_admin' => 'Actions taken through the admin panel will appear here.',
+    'filtered_empty_title' => 'No matching activity',
+    'filtered_empty_description' => 'No activity matches the selected filters.',
+    'system_actor' => 'System',
+    'via_api' => 'API',
+    'via_sftp' => 'SFTP',
+    'user_agent_aria' => 'User agent: :userAgent',
+    'metadata_button' => 'View additional event metadata',
+    'metadata_title' => 'Metadata',
+    'metadata_description' => 'Additional properties recorded for this event.',
+    'close' => 'Close',
+    'pagination_label' => 'Activity pages',
+    'showing' => 'Showing :from–:to of :total results',
+    'page_of' => 'Page :page of :total',
+    'previous_page' => 'Previous page',
+    'next_page' => 'Next page',
+];

@@ -1,0 +1,88 @@
+name: Weekly QA
+
+# Long-running quality and security checks, kept off pull requests and main pushes.
+# The schedule is Sunday at 22:00 in Costa Rica (Monday 04:00 UTC); workflow_dispatch runs it on demand.
+
+on:
+    schedule:
+        - cron: '0 4 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: weekly-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: false
+
+env:
+    NODE_VERSION: '22'
+    COMPOSE_FILE: 'infra/docker/compose.yaml'
+    QA_BASE_URL: 'http://127.0.0.1:8088'
+
+jobs:
+    # ---------------------------------------------------------------------------------------------
+    mutation:
+        name: Mutation testing (StrykerJS)
+        runs-on: ubuntu-latest
+        # A full run took just under two hours. Leave overnight headroom above the 120-minute guard.
+        timeout-minutes: 180
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+                  cache: npm
+            - name: Prepare the Panel SDK
+              run: bash scripts/fetch-panel.sh
+            - run: npm ci
+            - name: Stryker mutation run (break threshold 80)
+              run: npm run test:mutation
+            - name: Upload the mutation report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: mutation-report
+                  path: reports/mutation/
+                  retention-days: 14
+
+    # ---------------------------------------------------------------------------------------------
+    security:
+        name: Security scans · nuclei · Trivy · OWASP ZAP (Docker)
+        runs-on: ubuntu-latest
+        timeout-minutes: 45
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+            - name: Start the Docker stack (MariaDB + Panel + nginx, http://127.0.0.1:8088)
+              run: |
+                  docker compose -f "$COMPOSE_FILE" up -d --build db php web
+                  for _ in $(seq 1 90); do
+                      if curl -fsS -o /dev/null "$QA_BASE_URL/auth/login"; then break; fi
+                      sleep 2
+                  done
+                  curl -fsS -o /dev/null "$QA_BASE_URL/auth/login"
+            - name: Drop the Docker build cache and unused images before the scanners
+              run: |
+                  docker builder prune --all --force
+                  docker image prune --all --force
+            - name: Create the report folders for the scanners
+              run: mkdir -p reports/security reports/zap
+            - name: nuclei — template scan (CVE-2026-109618 regression included)
+              run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm nuclei
+            - name: Trivy — dependency, secret and misconfiguration scan
+              run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm trivy
+            - name: OWASP ZAP — public + authenticated active scans (Docker, host network)
+              run: bash infra/scripts/zap-scan.sh
+              continue-on-error: true
+            - name: Upload weekly security reports
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: weekly-security-reports
+                  path: |
+                      reports/security/
+                      reports/zap/
+                  retention-days: 14

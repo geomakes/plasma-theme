@@ -1,0 +1,32 @@
+meta {
+  name: unknown setting rejected
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{baseUrl}}/api/admin/extensions/plasma-theme/settings
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-CSRF-TOKEN: {{csrfToken}}
+  Origin: {{baseUrl}}
+}
+
+body:json {
+  {
+    "settings": {
+      "qa_not_a_setting": "x"
+    }
+  }
+}
+
+tests {
+  test("unknown settings are rejected (panel patch)", function() {
+    expect(res.getStatus()).to.equal(422);
+    expect(JSON.stringify(res.getBody())).to.include("Unknown settings");
+  });
+}

@@ -1,0 +1,148 @@
+/* Page-wide base rules and the small shared classes of src/ui. */
+
+@layer base {
+    body {
+        /* Classic tracks body copy at 0.015em; Plasma sets type at its natural spacing. */
+        letter-spacing: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        letter-spacing: -0.01em;
+        /* The Panel base rule sets `--tw-font-weight: 500` and `--tw-tracking: 0em` on every
+           heading. Tailwind's text-* utilities read those variables before their own scale value,
+           so every heading rendered medium and untracked instead of the Stitch type scale (600
+           for headline/title/label-lg, -0.02em on headline-lg). Reset them so the type scale wins;
+           an explicit font-* weight/tracking utility can still set them again. */
+        --tw-font-weight: initial;
+        --tw-tracking: initial;
+    }
+
+    p {
+        /* The same for paragraphs: the Panel's `leading-snug` beat the line height of the type scale. */
+        --tw-leading: initial;
+    }
+}
+
+/* Sonner's own stylesheet sets a system font on the toaster; toasts speak in the theme's face. */
+body [data-sonner-toaster] {
+    font-family: var(--font-body);
+}
+
+/* Canvas: flat --background, no mesh, no gradient. */
+
+/*
+ * Focus: a 2px ring in the primary colour on focusable controls. Text fields are
+ * excluded: each one draws its own single focus line (primary border + 1px ring, same colour) so
+ * this outline would show a second, gapped line. Checkboxes, radios, ranges, colour pickers and
+ * buttons keep the outline; file pickers get their ring from the FileInput skin. This rule is
+ * unlayered and therefore wins over Tailwind's layered `focus:outline-none` utilities, which is
+ * why the text fields have to be kept out of the selector rather than hidden there.
+ */
+:where(
+    a[href],
+    button,
+    input:is(
+        [type='checkbox'],
+        [type='radio'],
+        [type='range'],
+        [type='color'],
+        [type='button'],
+        [type='submit'],
+        [type='reset'],
+        [type='image']
+    ),
+    summary,
+    [role='button'],
+    [role='menuitem'],
+    [tabindex]:not([tabindex='-1'])
+):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+/* Numbers that update or align. */
+.plasma-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Inline code chip for a value to read or type exactly. */
+.plasma-code-chip {
+    display: inline-block;
+    padding: 0.05rem 0.4rem;
+    border-radius: var(--radius-sm);
+    background: var(--sunken);
+    color: var(--foreground);
+    font-size: 0.92em;
+    overflow-wrap: anywhere;
+}
+
+/* A 36px square icon button (44px on touch screens). */
+.plasma-icon-button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--radius-md);
+    color: var(--muted-foreground);
+    background: transparent;
+    transition: transform var(--plasma-dur-fast) var(--plasma-ease);
+}
+
+.plasma-icon-button:hover {
+    background: var(--sidebar-accent);
+    color: var(--foreground);
+}
+
+.plasma-icon-button:active {
+    transform: scale(var(--plasma-press-scale));
+}
+
+@media (pointer: coarse) {
+    .plasma-icon-button {
+        inline-size: 2.75rem;
+        block-size: 2.75rem;
+    }
+}
+
+/* Loading placeholders: the shape of the final content, a slow opacity shimmer. */
+.plasma-skeleton {
+    background: var(--muted);
+    animation: plasma-shimmer 1.6s var(--plasma-ease) infinite alternate;
+}
+
+@keyframes plasma-shimmer {
+    from {
+        opacity: 0.55;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Empty and error states: a tonal icon circle. */
+.plasma-empty .plasma-empty-icon {
+    border-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--primary) 14%, transparent);
+    color: var(--primary);
+}
+
+.plasma-empty[data-plasma-tone='danger'] .plasma-empty-icon {
+    background: color-mix(in oklab, var(--destructive) 16%, transparent);
+    color: var(--destructive);
+}
+
+/* IP privacy: addresses marked .plasma-ip blur while the visitor keeps blurring on; focus or hover reveals. */
+[data-plasma-blur-ips='true'] .plasma-ip:not(:hover, :focus-visible) {
+    filter: blur(5px);
+}
+
+.plasma-ip {
+    border-radius: var(--radius-sm);
+}

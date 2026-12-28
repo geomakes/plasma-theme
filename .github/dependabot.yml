@@ -1,0 +1,61 @@
+# Dependency maintenance policy for Plasma.
+# Version updates run weekly; security updates are opened as advisories arrive.
+
+version: 2
+
+updates:
+    - package-ecosystem: "npm"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "22:00"
+          timezone: "America/Costa_Rica"
+      open-pull-requests-limit: 5
+      versioning-strategy: "increase"
+      commit-message:
+          prefix: "chore"
+          include: "scope"
+      groups:
+          npm-minor-patch:
+              applies-to: "version-updates"
+              patterns:
+                  - "*"
+              update-types:
+                  - "minor"
+                  - "patch"
+          npm-major:
+              applies-to: "version-updates"
+              patterns:
+                  - "*"
+              update-types:
+                  - "major"
+      ignore:
+          # Generated from the pinned Panel checkout by scripts/fetch-panel.sh; it has no registry release.
+          - dependency-name: "@pterodactyl/sdk"
+
+    - package-ecosystem: "github-actions"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "22:00"
+          timezone: "America/Costa_Rica"
+      open-pull-requests-limit: 5
+      commit-message:
+          prefix: "ci"
+          include: "scope"
+      groups:
+          actions-minor-patch:
+              applies-to: "version-updates"
+              patterns:
+                  - "*"
+              update-types:
+                  - "minor"
+                  - "patch"
+          actions-major:
+              applies-to: "version-updates"
+              patterns:
+                  - "*"
+              update-types:
+                  - "major"
