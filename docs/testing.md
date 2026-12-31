@@ -41,12 +41,11 @@ jobs build the pinned Panel from `infra/docker/panel/Dockerfile`, and host jobs 
 
 | When | Workflow | What runs |
 | --- | --- | --- |
-| Pull request | `ci.yml` | Static checks, unit tests and the PHP backend suite; the fastest useful gate |
-| Push or merge to `main` | `ci.yml`, `runtime.yml` | The PR gate and the browser/API/accessibility/performance-smoke suite against the real Panel |
+| Push to any branch or pull request | `ci.yml`, `runtime.yml` | Static checks, unit tests, the PHP backend suite and the browser/API/accessibility/performance-smoke suite against the real Panel |
 | Sunday 22:00 Costa Rica (Monday 04:00 UTC) | `weekly.yml` | Mutation testing plus nuclei, Trivy and OWASP ZAP |
 
 Run any QA workflow on demand with `workflow_dispatch`. The weekly mutation job allows three hours because the full
-Stryker run takes about two hours on the private runner; it is deliberately absent from PR and main-push runs. The
+Stryker run takes about two hours; it is deliberately absent from branch-push and PR runs. The
 runtime workflow prunes Docker build cache and unused images before Playwright; the weekly security job does the same
 before pulling the scanner images.
 
