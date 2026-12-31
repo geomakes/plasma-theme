@@ -1,13 +1,13 @@
 name: CI
 
-# Pull-request gate: static checks, unit tests, and the PHP backend suite.
-# A push to main repeats these checks. Runtime and weekly checks live in runtime.yml and
-# weekly.yml so pull requests stay fast.
+# Branch and pull-request gate: static checks, unit tests, and the PHP backend suite.
+# Runtime and weekly checks live in runtime.yml and weekly.yml.
 
 on:
     push:
-        branches: [main]
+        branches: ['**']
     pull_request:
+        branches: ['**']
     workflow_dispatch:
 
 permissions:

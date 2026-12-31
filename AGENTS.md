@@ -52,7 +52,7 @@ See [docs/testing.md](docs/testing.md) for every command, the credentials and th
 | `scripts/` | SDK fetch, API codegen, language merge, QA report and seed helpers |
 | `docs/` | Architecture, design and testing guides; README screenshots in `docs/screenshots/` |
 | `dist/` | Generated front-end build; ignored and never committed |
-| `.github/workflows/` | `ci.yml` (PR and main gates), `runtime.yml` (post-merge runtime), `weekly.yml` (scheduled heavy checks) and `release.yml` (tagged releases) |
+| `.github/workflows/` | `ci.yml` (branch and PR gates), `runtime.yml` (branch and PR runtime), `weekly.yml` (scheduled heavy checks) and `release.yml` (tagged releases) |
 
 ## Find it fast
 
@@ -202,12 +202,11 @@ Checks are split by when they run:
 
 | Trigger | Workflow | Jobs |
 | --- | --- | --- |
-| Pull request | `ci.yml` | Static checks, unit tests, PHP backend (Pest, PHPStan, Pint, coverage) |
-| Push/merge to `main` | `ci.yml` and `runtime.yml` | The PR gates and the full browser/API/accessibility/performance-smoke runtime suite |
+| Push to any branch or pull request | `ci.yml` and `runtime.yml` | Static checks, unit tests, PHP backend (Pest, PHPStan, Pint, coverage), and the full browser/API/accessibility/performance-smoke runtime suite |
 | Weekly schedule (Monday 04:00 UTC, Sunday 22:00 Costa Rica) | `weekly.yml` | Mutation testing and the scheduled nuclei, Trivy and ZAP scans |
 
 The three QA workflows can also be started manually with `workflow_dispatch`; `release.yml` runs only on tags.
-Mutation testing takes roughly two hours, so it never runs on a pull request or main push and its job has a three-hour
+Mutation testing takes roughly two hours, so it never runs on a push or pull request and its job has a three-hour
 guard. The PHP QA helper migrates the Panel database and installs the extension before it copies the test sources; do
 not suppress installer errors with `|| true`.
 

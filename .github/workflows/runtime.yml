@@ -1,11 +1,13 @@
 name: Runtime QA
 
-# Post-merge verification against the real Panel stack. Browser, API, accessibility,
-# performance-smoke, and HTTP security tests run here, never on pull requests.
+# Verification against the real Panel stack. Browser, API, accessibility, performance-smoke,
+# and HTTP security tests run on every branch push and pull request.
 
 on:
     push:
-        branches: [main]
+        branches: ['**']
+    pull_request:
+        branches: ['**']
     workflow_dispatch:
 
 permissions:
