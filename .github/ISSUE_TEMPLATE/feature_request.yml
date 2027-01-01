@@ -1,0 +1,87 @@
+name: Feature request
+description: Propose a new capability or improvement for Plasma Theme.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping shape Plasma Theme. Describe the problem or workflow first so the proposed solution can be evaluated in context.
+
+        Use [GitHub Discussions](https://github.com/geomakes/plasma-theme/discussions) for open-ended ideas and questions. Report security vulnerabilities privately through [SECURITY.md](https://github.com/geomakes/plasma-theme/blob/main/.github/SECURITY.md).
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and discussions for a similar request.
+          required: true
+        - label: This request is about Plasma Theme, not an unrelated feature of Pterodactyl Panel or another extension.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, who is affected, and what makes the current behavior insufficient?
+      placeholder: As a panel administrator, I need to ... because ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or interface you would like. Explain how it should feel consistent with Plasma.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe workarounds or other approaches you evaluated.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Theme Editor and live preview
+        - Dashboard, folders, and navigation
+        - Server pages and console
+        - File manager and trash
+        - Authentication, OAuth, registration, or captcha
+        - Account and security
+        - Admin experience and extension settings
+        - Billing, announcements, or integrations
+        - Accessibility
+        - Documentation, packaging, or developer experience
+        - Other or cross-cutting
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Expected impact
+      description: Who benefits, how common is the use case, and are there compatibility, migration, or accessibility considerations?
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Mockups, examples, or additional context
+      description: Add sketches, examples from similar tools, or technical constraints. Remove secrets and personal data.
+      render: text
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to work on a pull request for this feature after the approach is agreed.
+        - label: I have read the contributing guidelines.

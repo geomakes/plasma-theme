@@ -1,0 +1,130 @@
+name: Accessibility report
+description: Report a barrier, regression, or WCAG concern in Plasma Theme.
+title: "[Accessibility]: "
+labels:
+  - bug
+  - accessibility
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping make Plasma Theme more accessible. Read the [Accessibility Statement](https://github.com/geomakes/plasma-theme/blob/main/ACCESSIBILITY.md) for supported environments, testing coverage, and known limitations.
+
+        Report security vulnerabilities privately through [SECURITY.md](https://github.com/geomakes/plasma-theme/blob/main/.github/SECURITY.md), not in this public form.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues for the same barrier.
+          required: true
+        - label: I have read the Accessibility Statement and this is not listed as a known limitation.
+          required: true
+        - label: I removed credentials, personal data, and private server addresses from this report.
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Sign-in, registration, OAuth, or captcha
+        - Dashboard, folders, or navigation
+        - Theme Editor or live preview
+        - Server console or activity
+        - File manager or trash
+        - Backups or databases
+        - Network, startup, or schedules
+        - Users, account, or security
+        - Admin pages or extension settings
+        - Billing or announcements
+        - Multiple areas or not listed
+    validations:
+      required: true
+
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Barrier or problem
+      description: What is difficult or impossible, and what task is affected?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Describe how to reach the affected screen or component with your setup.
+      placeholder: |
+        1. Configure ...
+        2. Navigate to ...
+        3. Use keyboard or assistive technology to ...
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected accessible behavior
+      description: What should happen? Mention the relevant WCAG success criterion if you know it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happens instead? Include focus order, announcements, keyboard response, or other observations.
+    validations:
+      required: true
+
+  - type: input
+    id: assistive-technology
+    attributes:
+      label: Assistive technology or input method
+      description: Include the name and version, or write "None — keyboard only" / "None — visual issue" when applicable.
+      placeholder: NVDA 2025.1 with Firefox, or keyboard only
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system, and Plasma version
+      placeholder: Firefox 135, Windows 11, Plasma 1.0.0 on Panel 2.0.x
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scheme
+    attributes:
+      label: Color scheme or appearance
+      options:
+        - Dark scheme
+        - Light scheme
+        - Both schemes
+        - Custom palette, font, background, or artwork
+        - Not applicable
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Blocks a task completely
+        - Makes a task very difficult
+        - Causes significant friction or confusion
+        - Minor usability issue
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add workarounds, zoom level, viewport size, related WCAG criteria, or redacted screenshots and recordings.
+      render: text

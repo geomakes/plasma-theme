@@ -24,6 +24,15 @@ navigation and integrations from the panel, with a live preview.
 - [docs/design.md](docs/design.md): tokens, typography, components and the design rules
 - [docs/testing.md](docs/testing.md): test commands, the Docker QA stack and screenshots
 
+## Community
+
+- [Contributing](CONTRIBUTING.md): setup, Conventional Commits, coding conventions and pull requests
+- [Code of Conduct](CODE_OF_CONDUCT.md): expected behavior, reporting and enforcement
+- [Security Policy](.github/SECURITY.md): supported releases and private vulnerability reporting
+- [Accessibility Statement](ACCESSIBILITY.md): standards, known limitations and how to report barriers
+- [Discussions](https://github.com/geomakes/plasma-theme/discussions): questions and ideas
+- [Releases](https://github.com/geomakes/plasma-theme/releases): installable packages and checksums
+
 ## Requirements
 
 - Pterodactyl Panel 2.0
