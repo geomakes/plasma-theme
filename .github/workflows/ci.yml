@@ -56,6 +56,7 @@ jobs:
             - name: Workflow lint (actionlint)
               run: |
                   docker run --rm -u 0:0 -v "$PWD":/repo -w /repo rhysd/actionlint:latest \
+                      -ignore 'unknown permission scope "code-quality"' \
                       .github/workflows/ci.yml .github/workflows/release.yml \
                       .github/workflows/runtime.yml .github/workflows/weekly.yml
             - name: Dependency audit — production (gate)
