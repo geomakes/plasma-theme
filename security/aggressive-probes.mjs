@@ -94,12 +94,6 @@ const admin = new Client();
 const created = { announcements: [], links: [], oauth: [], user: null, image: null };
 let adminToken = '';
 
-async function loginAdmin(client) {
-    const response = await client.login(adminCredentials().user, adminCredentials().password);
-    check('admin login succeeds', response.status === 200 && response.json?.data?.complete === true, `status ${response.status}`);
-    return client.csrf('/');
-}
-
 async function cleanup() {
     try {
         if (adminToken !== '') {
