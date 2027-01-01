@@ -12,6 +12,7 @@ on:
 
 permissions:
     contents: read
+    code-quality: write
 
 concurrency:
     group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -72,6 +73,8 @@ jobs:
         timeout-minutes: 20
         steps:
             - uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
             - uses: actions/setup-node@v7
               with:
                   node-version: ${{ env.NODE_VERSION }}
@@ -81,6 +84,15 @@ jobs:
             - run: npm ci
             - name: Vitest + coverage thresholds + JUnit
               run: npm run test:ci
+            - name: Upload unit coverage to GitHub Code Quality
+              if: >-
+                  (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+                  || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+              uses: actions/upload-code-coverage@v1
+              with:
+                  file: coverage/cobertura-coverage.xml
+                  language: TypeScript
+                  label: code-coverage/vitest
             - name: Upload coverage and reports
               if: always()
               uses: actions/upload-artifact@v7
@@ -98,6 +110,8 @@ jobs:
         timeout-minutes: 35
         steps:
             - uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
             - name: Build the Panel QA image (pinned Panel + theme + patches + dev tools)
               run: docker compose -f "$COMPOSE_FILE" build php-qa
             - name: Drop the Docker build cache
@@ -108,6 +122,15 @@ jobs:
               run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm php-qa all
             - name: Pest coverage (pcov → Clover XML)
               run: docker compose -f "$COMPOSE_FILE" --profile tools run --rm php-qa coverage
+            - name: Upload PHP coverage to GitHub Code Quality
+              if: >-
+                  (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+                  || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+              uses: actions/upload-code-coverage@v1
+              with:
+                  file: reports/php/cobertura-coverage.xml
+                  language: PHP
+                  label: code-coverage/pest
             - name: composer audit — production (report; the advisories come from the Panel's own lockfile)
               run: |
                   mkdir -p reports/php

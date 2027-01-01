@@ -15,7 +15,7 @@ export default defineConfig({
         hookTimeout: 40000,
         coverage: {
             provider: 'v8',
-            reporter: ['text-summary', 'text', 'lcov', 'json-summary', 'html'],
+            reporter: ['text-summary', 'text', 'lcov', 'cobertura', 'json-summary', 'html'],
             reportsDirectory: 'coverage',
             include: ['src/**/*.{ts,tsx}'],
             // Test helpers, generated API types and the SDK are not product code: counting them
