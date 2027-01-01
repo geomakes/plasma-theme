@@ -1,0 +1,133 @@
+name: Bug report
+description: Report a reproducible defect in Plasma Theme or its installation.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem with Plasma Theme. Provide enough detail for someone else to reproduce it.
+
+        Do not include passwords, API keys, OAuth secrets, session cookies, private server addresses, or other sensitive data. Report security vulnerabilities privately as described in [SECURITY.md](https://github.com/geomakes/plasma-theme/blob/main/.github/SECURITY.md).
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and discussions for the same problem.
+          required: true
+        - label: This is not a security vulnerability; I will report vulnerabilities through private vulnerability reporting.
+          required: true
+        - label: I reproduced this on the latest published release or the current main branch and can provide steps.
+          required: true
+
+  - type: input
+    id: plasma-version
+    attributes:
+      label: Plasma Theme version
+      description: Release tag, installed package version, or commit SHA.
+      placeholder: 1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: panel-version
+    attributes:
+      label: Pterodactyl Panel version
+      description: Exact Panel version or the Panel commit used to build the image.
+      placeholder: 2.0.x or commit SHA
+    validations:
+      required: true
+
+  - type: dropdown
+    id: php-version
+    attributes:
+      label: PHP version
+      options:
+        - PHP 8.5
+        - PHP 8.4
+        - Other or unknown
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Authentication, registration, OAuth, or captcha
+        - Dashboard, folders, or navigation
+        - Theme Editor or live preview
+        - Server console or activity
+        - File manager or trash
+        - Backups or databases
+        - Network, startup, or schedules
+        - Users, account, or security
+        - Admin pages or extension settings
+        - Billing or announcements
+        - Install, upgrade, or release package
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem
+      description: Describe what is wrong and who is affected.
+      placeholder: A concise summary of the defect and its impact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest reliable sequence that triggers the problem.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happens? Include error messages or screenshots when useful.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system, and installation
+      description: For UI problems include browser and OS. For deployment problems include Docker, native installation, or other.
+      placeholder: Firefox 130, Windows 11, Docker Compose
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or additional context
+      description: Paste only the relevant excerpt with secrets and personal data removed.
+      render: text
+
+  - type: checkboxes
+    id: public-data
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I removed credentials, personal data, and private addresses from the information above.
+          required: true

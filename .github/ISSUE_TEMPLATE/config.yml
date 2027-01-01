@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions, setup help, and ideas
+    url: https://github.com/geomakes/plasma-theme/discussions
+    about: Ask for help, share a setup, or discuss an idea before it becomes a specific request.
+  - name: Report a security vulnerability
+    url: https://github.com/geomakes/plasma-theme/security/advisories/new
+    about: Report vulnerabilities privately to the maintainers. Never disclose them in a public issue.
+  - name: Report abusive content on GitHub
+    url: https://github.com/contact/report-abuse
+    about: Report spam, harassment, or other abusive content directly to GitHub.
