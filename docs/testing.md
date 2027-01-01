@@ -49,6 +49,10 @@ Stryker run takes about two hours; it is deliberately absent from branch-push an
 runtime workflow prunes Docker build cache and unused images before Playwright; the weekly security job does the same
 before pulling the scanner images.
 
+GitHub Code Quality analyses JavaScript/TypeScript and Python with CodeQL. The CI workflow uploads Cobertura line
+coverage from Vitest (`code-coverage/vitest`) and Pest (`code-coverage/pest`) for same-repository pull requests and
+pushes to `main`. Coverage remains a report from this workflow, not a replacement for the local coverage thresholds.
+
 The image applies two patches to the Panel, from `infra/patches`. They are not part of the theme:
 
 - `panel-login-throttle.patch` counts failed sign-ins per account instead of per address only.

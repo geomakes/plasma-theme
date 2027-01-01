@@ -210,6 +210,10 @@ Mutation testing takes roughly two hours, so it never runs on a push or pull req
 guard. The PHP QA helper migrates the Panel database and installs the extension before it copies the test sources; do
 not suppress installer errors with `|| true`.
 
+GitHub Code Quality analyses JavaScript/TypeScript and Python with CodeQL, and receives Cobertura line coverage
+from the `vitest` and `pest` jobs. CodeQL has no rule-based quality analysis for PHP, so Pest, PHPStan and Pint remain
+the backend gate. Do not enable AI findings without agreement because they consume AI credits.
+
 `release.yml` is triggered only by tags matching `v*.*.*`; it checks the version in `extension.json` and `package.json`,
 builds the `.pteroext`, archives the source with `git archive`, and publishes both with checksums. The release workflow
 does not run QA: tag a commit whose CI and Runtime QA runs are green. The first real GitHub run is not a substitute for

@@ -51,6 +51,7 @@ case "${1:-all}" in
             --test-directory="${TARGET}/tests/php" \
             --coverage --min=90 \
             --coverage-clover "${THEME}/reports/php/coverage-clover.xml" \
+            --coverage-cobertura "${THEME}/reports/php/cobertura-coverage.xml" \
             "${TARGET}/tests/php/Unit" "${TARGET}/tests/php/Feature" "$@"
         ;;
     audit)
